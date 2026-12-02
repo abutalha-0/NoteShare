@@ -108,6 +108,37 @@ class AuthenticationFlowTests(TestCase):
         self.assertEqual(self.client.get('/api/v1/auth/register/').status_code, 405)
         self.assertEqual(self.client.get('/api/v1/auth/me/').status_code, 401)
 
+    def test_drf_parsing_serializers_and_error_contract(self):
+        path = '/api/v1/auth/logout/'
+        cases = [
+            (b'{', 'application/json', 400),
+            (b'[]', 'application/json', 400),
+            (b' ' * 16385, 'application/json', 413),
+            (b'{}', 'text/plain', 415),
+        ]
+        for payload, content_type, expected_status in cases:
+            with self.subTest(payload=payload[:20], content_type=content_type):
+                response = self.client.post(path, data=payload, content_type=content_type)
+                self.assertEqual(response.status_code, expected_status)
+                self.assertEqual(set(response.json()), {'error'})
+                self.assertEqual(response['Cache-Control'], 'no-store')
+
+        boundary = self.client.post(path, data=b' ' * 16382 + b'{}', content_type='application/json')
+        self.assertEqual(boundary.status_code, 200)
+        self.assertEqual(boundary.json(), {'message': 'Session revoked.'})
+
+        missing = self.post_json('/api/v1/auth/register/', {'email': 'student@example.com'})
+        self.assertEqual(missing.status_code, 400)
+        self.assertIn('password', missing.json()['error'])
+
+        method = self.client.get('/api/v1/auth/register/')
+        self.assertEqual(method.status_code, 405)
+        self.assertEqual(method['Cache-Control'], 'no-store')
+
+        unauthorized = self.client.get('/api/v1/auth/me/', HTTP_AUTHORIZATION='Basic abc')
+        self.assertEqual(unauthorized.status_code, 401)
+        self.assertEqual(unauthorized['WWW-Authenticate'], 'Bearer')
+
     def test_resend_verification_invalidates_previous_token(self):
         first = self.register()
         with self.captureOnCommitCallbacks(execute=True):

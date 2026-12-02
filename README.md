@@ -1,6 +1,6 @@
 # Fieldnotes backend
 
-Django API backend using MySQL through Oracle's Connector/Python backend. The accounts app contains the custom UUID user model and JWT authentication API. The remaining product apps will be added in later phases.
+Django REST Framework API backend using MySQL through Oracle's Connector/Python backend. The accounts app contains the custom UUID user model and JWT authentication API. The remaining product apps will be added in later phases.
 
 ## Local setup
 
@@ -29,6 +29,8 @@ Then verify the project:
 ```
 
 The auth API is documented in [accounts/API.md](./accounts/API.md). Configure `JWT_SIGNING_KEY` to a long random value in production; if omitted, Django's secret key is used. Configure the `EMAIL_*` settings for outgoing verification and reset messages. In local debug mode, email defaults to the console.
+
+The account endpoints use DRF `APIView` classes in `accounts/views.py`. Request and account-response serializers are in `accounts/serializers.py`; `accounts/authentication.py` provides bearer authentication for protected views. Database and token rules remain in `accounts/services.py`. Requests use JSON and responses are rendered as JSON.
 
 Run the account test suite without a MySQL server:
 
