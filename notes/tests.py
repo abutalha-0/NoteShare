@@ -1,7 +1,9 @@
 import io
 import json
 import tempfile
+from io import StringIO
 
+from django.core.management import call_command
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
@@ -12,6 +14,10 @@ from pypdf import PdfWriter
 from accounts.models import AccountStatus, User
 from accounts.services import create_access_token
 from academics.models import AcademicDepartment, Course, Discipline, Subject, University
+from demo_data.content import PEOPLE
+from discussions.models import DiscussionReply, DiscussionTopic
+from notifications.models import Notification
+from profiles.models import Profile, ProfileInterest
 
 from .models import Note, NoteComment, NotePdfAsset, NoteResource, NoteStatus
 
@@ -244,3 +250,37 @@ class NoteApiTests(TestCase):
         wrong_method = self.client.put('/api/v1/notes/', data='{}', content_type='application/json')
         self.assertEqual(wrong_method.status_code, 405)
         self.assertEqual(set(wrong_method.json()), {'error'})
+
+
+class DemoContentSeedTests(TestCase):
+    def test_seed_populates_only_four_named_accounts_and_is_repeatable(self):
+        call_command('seed_bangladesh_academics', stdout=StringIO())
+        abu = User.objects.create_user('atalha.ab@gmail.com', 'ExamplePassword123!', status=AccountStatus.ACTIVE, email_verified_at=timezone.now())
+        abu.profile.display_name = 'Abu Talha'
+        abu.profile.save(update_fields=['display_name'])
+        for email, person in PEOPLE.items():
+            user = User.objects.create_user(email, 'ExamplePassword123!', status=AccountStatus.ACTIVE, email_verified_at=timezone.now())
+            user.profile.display_name = person['name']
+            user.profile.save(update_fields=['display_name'])
+
+        with tempfile.TemporaryDirectory() as temp_dir, override_settings(MEDIA_ROOT=temp_dir):
+            call_command('seed_demo_content', stdout=StringIO())
+            self.assertEqual(Note.objects.filter(status=NoteStatus.PUBLISHED).count(), 4)
+            self.assertEqual(NotePdfAsset.objects.count(), 4)
+            self.assertTrue(all(default_storage.exists(asset.storage_key) for asset in NotePdfAsset.objects.all()))
+            self.assertEqual(DiscussionTopic.objects.count(), 4)
+            self.assertEqual(DiscussionReply.objects.count(), 8)
+            self.assertEqual(NoteComment.objects.count(), 4)
+            self.assertEqual(ProfileInterest.objects.count(), 12)
+            self.assertEqual(User.objects.count(), 5)
+            self.assertEqual(Notification.objects.filter(recipient=abu).count(), 0)
+            self.assertEqual(Note.objects.filter(publisher=abu).count(), 0)
+            abu_profile = Profile.objects.get(user=abu)
+            self.assertEqual(abu_profile.display_name, 'Abu Talha')
+            self.assertIsNone(abu_profile.bio)
+            self.assertIsNone(abu_profile.university_id)
+            counts = (Note.objects.count(), NotePdfAsset.objects.count(), DiscussionTopic.objects.count(),
+                      DiscussionReply.objects.count(), NoteComment.objects.count(), Notification.objects.count())
+            call_command('seed_demo_content', stdout=StringIO())
+            self.assertEqual(counts, (Note.objects.count(), NotePdfAsset.objects.count(), DiscussionTopic.objects.count(),
+                                      DiscussionReply.objects.count(), NoteComment.objects.count(), Notification.objects.count()))

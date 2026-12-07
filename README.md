@@ -34,7 +34,7 @@ pnpm dev
 
 Open `http://localhost:5173`. The frontend sends `/api/v1/` requests through Vite to Django. If Django runs on another address, change `API_PROXY_TARGET` in `client/.env` and restart Vite. Run both servers at the same time.
 
-To use the app, create an account in React with a name, email, and password. Sign-up creates the profile and signs in immediately. The seed command adds a small [Bangladesh university directory](./academics/SEED.md); notes remain empty until users publish them. Academic records can also be created through the [academic API](./academics/API.md) using an administrator account created with `.venv/bin/python manage.py createsuperuser`; the academic API requires its Bearer token. The Django admin site does not manage those records.
+To use the app, create an account in React with a name, email, and password. Sign-up creates the profile and signs in immediately. The seed command adds a small [Bangladesh university directory](./academics/SEED.md); notes remain empty until users publish them or the optional [local demo content](./demo_data/README.md) is seeded. Academic records can also be created through the [academic API](./academics/API.md) using an administrator account created with `.venv/bin/python manage.py createsuperuser`; the academic API requires its Bearer token. The Django admin site does not manage those records.
 
 ## Optional MySQL setup
 

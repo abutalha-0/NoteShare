@@ -15,7 +15,7 @@ pnpm dev
 
 Vite serves `http://localhost:5173` and proxies `/api/v1/` to Django at the `API_PROXY_TARGET` value in `client/.env` (`http://127.0.0.1:8000` by default). Registration creates an active account and profile, then signs the user in.
 
-The app shows real empty states until academic records, users, notes, and discussions exist in the database. Run the backend seed command to populate a small academic directory. The Share note form selects university and department first; choosing a listed course fills its subject automatically. Users can also leave course blank and choose a subject. Publishing a note creates a draft, uploads a PDF, then publishes it. An upload or publish error leaves the draft in the account; retry from the open form. Tokens remain in memory, so a page reload signs the user out.
+The app shows real empty states until academic records, users, notes, and discussions exist in the database. Run the backend seed command to populate a small academic directory. The optional local demo content command adds four example notes with PDFs and discussion activity. The Share note form selects university and department first; choosing a listed course fills its subject automatically. Users can also leave course blank and choose a subject. Publishing a note creates a draft, uploads a PDF, then publishes it. An upload or publish error leaves the draft in the account; retry from the open form. Tokens remain in memory, so a page reload signs the user out.
 
 ## Structure
 
