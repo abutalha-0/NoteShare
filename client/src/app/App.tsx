@@ -12,7 +12,8 @@ import { AuthPage } from '../features/auth/AuthPage';
 import { useAuth } from '../features/auth/AuthProvider';
 
 export function App() {
-  const { signedIn } = useAuth();
+  const { signedIn, restoring } = useAuth();
+  if (restoring) return null;
   if (!signedIn) return <AuthPage />;
 
   return (
