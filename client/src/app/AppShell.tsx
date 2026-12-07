@@ -7,6 +7,7 @@ import { usePrototypeModal } from './ModalContext';
 import { useAuth } from '../features/auth/AuthProvider';
 import { notificationsApi } from '../features/notifications/api';
 import { moderationApi } from '../features/moderation/api';
+import { profilesApi } from '../features/profile/api';
 
 type Theme = 'light' | 'dark';
 
@@ -46,6 +47,7 @@ export function AppShell() {
   const { account, signedIn } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
+  const [affiliation, setAffiliation] = useState<{ university: string; department: string; initials: string } | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const authLinkMode = location.pathname === '/verify-email' ? 'verify' : location.pathname === '/reset-password' ? 'confirm-reset' : null;
@@ -84,11 +86,20 @@ export function AppShell() {
     return () => { active = false; window.removeEventListener('fieldnotes:notifications-changed', refreshNotifications); window.removeEventListener('fieldnotes:moderation-changed', refreshModeration); };
   }, [signedIn, account?.id, location.pathname]);
 
+  useLayoutEffect(() => {
+    if (!signedIn) { setAffiliation(null); return; }
+    let active = true;
+    const refreshProfile = () => { profilesApi.me().then(profile => { if (active) { const name = profile.display_name || profile.email.split('@')[0]; setAffiliation({ university: profile.university?.code ?? 'FIELDNOTES', department: profile.department?.code ?? 'STUDY LIBRARY', initials: name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }); } }).catch(() => undefined); };
+    refreshProfile();
+    window.addEventListener('fieldnotes:profile-changed', refreshProfile);
+    return () => { active = false; window.removeEventListener('fieldnotes:profile-changed', refreshProfile); };
+  }, [signedIn, account?.id]);
+
   return (
     <div className="app-shell">
       <header className="masthead">
         <NavLink className="brand" to={routes.explore} aria-label="Fieldnotes home"><span className="brand-mark">f<span>✳</span></span><span className="brand-name">fieldnotes</span></NavLink>
-        <span className="masthead-center">MIT / COMPUTER SCIENCE &amp; AI</span>
+        <span className="masthead-center">{affiliation ? `${affiliation.university} / ${affiliation.department}` : 'FIELDNOTES / STUDY LIBRARY'}</span>
         <div className="top-actions">
           <button className="upload-trigger" type="button" onClick={openUpload}><span aria-hidden="true">＋</span> Share note</button>
           <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} aria-pressed={theme === 'dark'} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
@@ -96,7 +107,7 @@ export function AppShell() {
             <svg className="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
           </button>
           <NavLink className="top-notifications" to={routes.notifications} aria-label={`Notifications, ${unreadCount} new`}><Icon name="bell" />{unreadCount > 0 && <i aria-hidden="true" />}</NavLink>
-          <button className="avatar" type="button" aria-label="Open account" onClick={() => setAccountOpen(true)}>{account?.email.slice(0, 2).toUpperCase() ?? 'AR'}</button>
+          <button className="avatar" type="button" aria-label="Open account" onClick={() => setAccountOpen(true)}>{affiliation?.initials ?? 'FN'}</button>
         </div>
       </header>
       <div className="workspace">
@@ -109,7 +120,7 @@ export function AppShell() {
           </nav>
           <div className="sidebar-bottom"><p>FIELDNOTES<br />STUDY LIBRARY</p></div>
         </aside>
-        <div className="paper-stage"><div className="paper-window"><div className="window-bar"><span><span aria-hidden="true">✳</span> STUDY LIBRARY</span><span>MIT / CS</span></div><main id="mainContent" className={isExplore ? 'search-only' : undefined} tabIndex={-1}><Outlet /></main></div></div>
+        <div className="paper-stage"><div className="paper-window"><div className="window-bar"><span><span aria-hidden="true">✳</span> STUDY LIBRARY</span><span>{affiliation ? `${affiliation.university} / ${affiliation.department}` : 'FIELDNOTES'}</span></div><main id="mainContent" className={isExplore ? 'search-only' : undefined} tabIndex={-1}><Outlet /></main></div></div>
       </div>
       {(accountOpen || authLinkMode) && <AuthDialog initialMode={authLinkMode ?? 'login'} initialToken={new URLSearchParams(location.search).get('token') ?? ''} onLinkComplete={() => setAccountOpen(true)} onClose={closeAccount} />}
     </div>

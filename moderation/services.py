@@ -101,7 +101,9 @@ def submit_report(user, data):
 
 def serialize_case(case, include_reports=False):
     kind, target_id = case.target()
-    result = {'id': str(case.id), 'target_type': kind, 'target_id': str(target_id), 'status': case.status, 'report_count': case.reports.count(), 'opened_at': case.opened_at.isoformat(), 'updated_at': case.updated_at.isoformat(), 'resolved_at': case.resolved_at.isoformat() if case.resolved_at else None}
+    target = TARGET_MODELS[kind].objects.filter(pk=target_id).first()
+    label = (getattr(target, 'title', None) or getattr(target, 'body', None) or getattr(target, 'display_name', None) or kind.replace('_', ' '))[:120]
+    result = {'id': str(case.id), 'target_type': kind, 'target_id': str(target_id), 'target_label': label, 'status': case.status, 'report_count': case.reports.count(), 'opened_at': case.opened_at.isoformat(), 'updated_at': case.updated_at.isoformat(), 'resolved_at': case.resolved_at.isoformat() if case.resolved_at else None}
     if include_reports:
         result['reports'] = [{'id': str(report.id), 'reporter_id': str(report.reporter_id), 'reason': report.reason, 'details': report.details, 'created_at': report.created_at.isoformat()} for report in case.reports.order_by('created_at')]
         result['actions'] = [{'id': str(action.id), 'kind': action.kind, 'moderator_id': str(action.moderator_id), 'affected_user_id': str(action.affected_user_id) if action.affected_user_id else None, 'explanation': action.explanation, 'created_at': action.created_at.isoformat()} for action in case.actions.order_by('created_at')]

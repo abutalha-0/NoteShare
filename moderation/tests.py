@@ -42,6 +42,7 @@ class ModerationApiTests(TestCase):
         first = self.report(self.reporter)
         self.assertEqual(first.status_code, 201, first.content)
         case_id = first.json()['case_id']
+        self.assertEqual(self.client.get(f'/api/v1/moderation/cases/{case_id}/', **self.auth(self.moderator)).json()['target_label'], 'Review me')
         self.assertEqual(self.report(self.reporter).status_code, 409)
         self.assertEqual(self.report(self.second).json()['case_id'], case_id)
         self.assertEqual(Report.objects.filter(case_id=case_id).count(), 2)

@@ -159,6 +159,7 @@ export interface ReportReceipt { id: UUID; case_id: UUID; reason: ReportReason; 
 export interface ModerationActionInput { kind: ModerationActionKind; explanation: string }
 export interface ModerationCase {
   id: UUID; target_type: ModerationTargetType; target_id: UUID;
+  target_label: string;
   status: ModerationCaseStatus; report_count: number; opened_at: ISODateTime;
   updated_at: ISODateTime; resolved_at: ISODateTime | null;
 }

@@ -62,9 +62,9 @@
 .profile-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
 .profile-edit-fields label{display:grid;align-content:start;gap:7px;min-width:0;color:var(--muted);font:500 10px var(--mono);text-transform:uppercase}
 .profile-edit-fields label:last-child{grid-column:1/-1}
-.profile-edit-fields input,.profile-edit-fields textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:0;background:var(--white);color:var(--ink);font:13px/1.45 var(--sans);text-transform:none}
+.profile-edit-fields input,.profile-edit-fields textarea,.profile-edit-fields select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:0;background:var(--white);color:var(--ink);font:13px/1.45 var(--sans);text-transform:none}
 .profile-edit-fields textarea{min-height:110px;resize:vertical}
-.profile-edit-fields input:focus,.profile-edit-fields textarea:focus{border-color:var(--red)}
+.profile-edit-fields input:focus,.profile-edit-fields textarea:focus,.profile-edit-fields select:focus{border-color:var(--red)}
 .profile-edit-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .profile-edit-actions button{min-height:39px;padding:9px 15px;border:1px solid var(--ink);font:700 11px var(--sans)}
 .profile-edit-cancel{background:var(--paper);color:var(--ink)}

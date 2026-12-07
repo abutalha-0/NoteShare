@@ -1,10 +1,10 @@
 import type { Course, Department, Page, Subject, University } from '../../../../contracts/api';
 import { authSession } from '../auth/session';
-import { apiPath } from '../../shared/api/query';
+import { allPages, apiPath } from '../../shared/api/query';
 
 const base = '/api/v1/academics/';
 const list = <T>(collection: string, filters: Record<string, string | undefined> = {}) =>
-  authSession.request<Page<T>>(apiPath(`${base}${collection}/`, { ...filters, limit: 100 }));
+  allPages(offset => authSession.request<Page<T>>(apiPath(`${base}${collection}/`, { ...filters, limit: 100, offset })));
 
 export const academicsApi = {
   universities: () => list<University>('universities'),
