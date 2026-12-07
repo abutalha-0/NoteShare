@@ -8,8 +8,13 @@ import { ProfilePage } from '../features/profile/ProfilePage';
 import { SavedPage } from '../features/saved/SavedPage';
 import { ExplorePage } from '../features/explore/ExplorePage';
 import { DiscussionsPage } from '../features/discussions/DiscussionsPage';
+import { AuthPage } from '../features/auth/AuthPage';
+import { useAuth } from '../features/auth/AuthProvider';
 
 export function App() {
+  const { signedIn } = useAuth();
+  if (!signedIn) return <AuthPage />;
+
   return (
     <Routes>
       <Route element={<AppShell />}>
