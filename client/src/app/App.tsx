@@ -14,6 +14,8 @@ export function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path={routes.explore} element={<ExplorePage />} />
+        <Route path="/verify-email" element={<ExplorePage />} />
+        <Route path="/reset-password" element={<ExplorePage />} />
         <Route path={routes.discussions} element={<DiscussionsPage />} />
         <Route path={routes.saved} element={<SavedPage />} />
         <Route path={routes.notifications} element={<NotificationsPage />} />

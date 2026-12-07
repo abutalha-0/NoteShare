@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLayoutEffect, useState } from 'react';
 
 import { routes } from './routes';
@@ -43,7 +43,10 @@ export function AppShell() {
   const { openUpload } = usePrototypeModal();
   const { reports } = useNoteDemo();
   const location = useLocation();
-  const isExplore = location.pathname === routes.explore;
+  const navigate = useNavigate();
+  const authLinkMode = location.pathname === '/verify-email' ? 'verify' : location.pathname === '/reset-password' ? 'confirm-reset' : null;
+  const isExplore = location.pathname === routes.explore || authLinkMode !== null;
+  const closeAccount = () => { setAccountOpen(false); if (authLinkMode) navigate(routes.explore, { replace: true }); };
 
   useLayoutEffect(() => {
     document.body.classList.toggle('explore-only', isExplore);
@@ -86,7 +89,7 @@ export function AppShell() {
         </aside>
         <div className="paper-stage"><div className="paper-window"><div className="window-bar"><span><span aria-hidden="true">✳</span> STUDY LIBRARY</span><span>MIT / CS</span></div><main id="mainContent" className={isExplore ? 'search-only' : undefined} tabIndex={-1}><Outlet /></main></div></div>
       </div>
-      {accountOpen && <AuthDialog onClose={() => setAccountOpen(false)} />}
+      {(accountOpen || authLinkMode) && <AuthDialog initialMode={authLinkMode ?? 'login'} initialToken={new URLSearchParams(location.search).get('token') ?? ''} onLinkComplete={() => setAccountOpen(true)} onClose={closeAccount} />}
     </div>
   );
 }

@@ -14,7 +14,7 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: BodyInit | null;
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function send(path: string, options: RequestOptions): Promise<Response> {
   if (!path.startsWith('/api/v1/')) throw new Error('API paths must start with /api/v1/');
 
   const { token, json, body, headers: inputHeaders, ...init } = options;
@@ -37,5 +37,15 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       : `Request failed (${response.status}).`;
     throw new ApiError(message, response.status);
   }
+  return response;
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options);
   return response.json() as Promise<T>;
+}
+
+export async function apiBlobRequest(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const response = await send(path, options);
+  return response.blob();
 }

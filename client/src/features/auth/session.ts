@@ -1,5 +1,5 @@
 import type { CredentialsInput, CurrentAccount, TokenPair } from '../../../../contracts/api';
-import { ApiError, apiRequest, type RequestOptions } from '../../shared/api/http';
+import { ApiError, apiBlobRequest, apiRequest, type RequestOptions } from '../../shared/api/http';
 import { authApi } from './api';
 
 export interface AuthSnapshot {
@@ -71,15 +71,23 @@ export class AuthSession {
   }
 
   async request<T>(path: string, options: Omit<RequestOptions, 'token'> = {}): Promise<T> {
+    return this.withRefresh((token) => apiRequest<T>(path, { ...options, token }));
+  }
+
+  async requestBlob(path: string, options: Omit<RequestOptions, 'token'> = {}): Promise<Blob> {
+    return this.withRefresh((token) => apiBlobRequest(path, { ...options, token }));
+  }
+
+  private async withRefresh<T>(send: (token: string | undefined) => Promise<T>): Promise<T> {
     const usedToken = this.tokens?.access_token;
     try {
-      return await apiRequest<T>(path, { ...options, token: usedToken });
+      return await send(usedToken);
     } catch (error) {
       if (!(error instanceof ApiError) || error.status !== 401 || !usedToken || !this.tokens) throw error;
       if (this.tokens.access_token === usedToken) await this.refresh();
       const newToken = this.tokens?.access_token;
       if (!newToken) throw error;
-      return apiRequest<T>(path, { ...options, token: newToken });
+      return send(newToken);
     }
   }
 }
