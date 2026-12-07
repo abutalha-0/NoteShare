@@ -31,7 +31,7 @@ class ProfileApiTests(TestCase):
             'other@example.com', 'ExamplePassword123!',
             status=AccountStatus.ACTIVE, email_verified_at=timezone.now(),
         )
-        self.university = University.objects.create(code='BUET', name='Bangladesh University of Engineering and Technology')
+        self.university = University.objects.create(code='BUBT', name='Bangladesh University of Business and Technology')
         self.other_university = University.objects.create(code='DU', name='University of Dhaka')
         self.discipline = Discipline.objects.create(code='CSE', name='Computer Science and Engineering')
         self.department = AcademicDepartment.objects.create(university=self.university, discipline=self.discipline, code='CSE', name='Computer Science and Engineering')

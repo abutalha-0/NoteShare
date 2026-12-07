@@ -7,7 +7,7 @@ from academics.models import AcademicDepartment, Course, Discipline, Subject, Un
 
 
 UNIVERSITIES = (
-    ('BUET', 'Bangladesh University of Engineering and Technology'),
+    ('BUBT', 'Bangladesh University of Business and Technology'),
     ('DU', 'University of Dhaka'),
 )
 
@@ -15,8 +15,8 @@ DISCIPLINES = (
     ('CSE', 'Computer Science and Engineering'),
     ('EEE', 'Electrical and Electronic Engineering'),
     ('CE', 'Civil Engineering'),
-    ('ME', 'Mechanical Engineering'),
-    ('ARCH', 'Architecture'),
+    ('TE', 'Textile Engineering'),
+    ('DSE', 'Data Science and Engineering'),
     ('MATH', 'Mathematics'),
     ('PHYS', 'Physics'),
     ('STAT', 'Statistics'),
@@ -24,11 +24,11 @@ DISCIPLINES = (
 )
 
 DEPARTMENTS = (
-    ('BUET', 'CSE', 'Computer Science and Engineering'),
-    ('BUET', 'EEE', 'Electrical and Electronic Engineering'),
-    ('BUET', 'CE', 'Civil Engineering'),
-    ('BUET', 'ME', 'Mechanical Engineering'),
-    ('BUET', 'ARCH', 'Architecture'),
+    ('BUBT', 'CSE', 'Computer Science and Engineering'),
+    ('BUBT', 'EEE', 'Electrical and Electronic Engineering'),
+    ('BUBT', 'CE', 'Civil Engineering'),
+    ('BUBT', 'TE', 'Textile Engineering'),
+    ('BUBT', 'DSE', 'Data Science and Engineering'),
     ('DU', 'CSE', 'Computer Science and Engineering'),
     ('DU', 'MATH', 'Mathematics'),
     ('DU', 'PHYS', 'Physics'),
@@ -60,13 +60,13 @@ SUBJECTS = (
 # of Dhaka Statistics codes use hyphens where the PDF prints spaces, matching
 # the directory API's code format.
 COURSES = (
-    ('BUET', 'CSE', 'CSE101', 'Structured Programming Language', 'structured-programming'),
-    ('BUET', 'CSE', 'CSE105', 'Data Structures and Algorithms I', 'data-structures-algorithms'),
-    ('BUET', 'CSE', 'CSE107', 'Object Oriented Programming Language', 'object-oriented-programming'),
-    ('BUET', 'EEE', 'EEE101', 'Electrical Circuit 1', 'electrical-circuits'),
-    ('BUET', 'EEE', 'EEE105', 'Electrical Circuits II', 'electrical-circuits'),
-    ('BUET', 'EEE', 'EEE211', 'Continuous Signals and Linear Systems', 'signals-systems'),
-    ('BUET', 'EEE', 'EEE411', 'Power System II', 'power-systems'),
+    ('BUBT', 'CSE', 'CSE111', 'Structured Programming Language', 'structured-programming'),
+    ('BUBT', 'CSE', 'CSE121', 'Object Oriented Programming Language', 'object-oriented-programming'),
+    ('BUBT', 'CSE', 'CSE231', 'Data Structures', 'data-structures-algorithms'),
+    ('BUBT', 'EEE', 'EEE101', 'Electrical Circuits I', 'electrical-circuits'),
+    ('BUBT', 'EEE', 'EEE103', 'Electrical Circuits II', 'electrical-circuits'),
+    ('BUBT', 'EEE', 'EEE301', 'Continuous Signals and Linear Systems', 'signals-systems'),
+    ('BUBT', 'EEE', 'EEE371', 'Power System II', 'power-systems'),
     ('DU', 'CSE', 'CSE1101', 'Discrete Mathematics', 'discrete-mathematics'),
     ('DU', 'CSE', 'CSE1103', 'Computational Problem Solving', 'computational-problem-solving'),
     ('DU', 'CSE', 'CSE1201', 'Structured Programming', 'structured-programming'),
@@ -82,12 +82,56 @@ COURSES = (
     ('DU', 'STAT', 'STAT-H-108', 'Computing I (Programming with Python)', 'python-programming'),
 )
 
+# Only remove the previous sample when it is still untouched and unreferenced.
+LEGACY_BUET_DEPARTMENTS = {
+    ('ARCH', 'Architecture'), ('CE', 'Civil Engineering'),
+    ('CSE', 'Computer Science and Engineering'),
+    ('EEE', 'Electrical and Electronic Engineering'), ('ME', 'Mechanical Engineering'),
+}
+LEGACY_BUET_COURSES = {
+    ('CSE', 'CSE101', 'Structured Programming Language', 'structured-programming'),
+    ('CSE', 'CSE105', 'Data Structures and Algorithms I', 'data-structures-algorithms'),
+    ('CSE', 'CSE107', 'Object Oriented Programming Language', 'object-oriented-programming'),
+    ('EEE', 'EEE101', 'Electrical Circuit 1', 'electrical-circuits'),
+    ('EEE', 'EEE105', 'Electrical Circuits II', 'electrical-circuits'),
+    ('EEE', 'EEE211', 'Continuous Signals and Linear Systems', 'signals-systems'),
+    ('EEE', 'EEE411', 'Power System II', 'power-systems'),
+}
+
 
 class Command(BaseCommand):
     help = 'Seed a small Bangladesh university directory for the local MVP.'
 
+    def remove_previous_sample(self):
+        university = University.objects.filter(
+            code='BUET', name='Bangladesh University of Engineering and Technology',
+        ).first()
+        if university is None:
+            return
+        departments = AcademicDepartment.objects.filter(university=university)
+        department_rows = set(departments.values_list('code', 'name', 'discipline__code', 'is_active'))
+        course_rows = set(Course.objects.filter(department__university=university).values_list(
+            'department__code', 'code', 'name', 'subject__slug', 'is_active',
+        ))
+        expected_departments = {(code, name, code, True) for code, name in LEGACY_BUET_DEPARTMENTS}
+        expected_courses = {(*row, True) for row in LEGACY_BUET_COURSES}
+        if (not university.is_active or department_rows != expected_departments
+                or course_rows != expected_courses
+                or university.profiles.exists() or departments.filter(profiles__isnull=False).exists()
+                or departments.filter(notes__isnull=False).exists()):
+            self.stderr.write('Kept BUET because its directory was edited or has user data.')
+            return
+        Course.objects.filter(department__university=university).delete()
+        departments.delete()
+        university.delete()
+        for code, name in (('ARCH', 'Architecture'), ('ME', 'Mechanical Engineering')):
+            discipline = Discipline.objects.filter(code=code, name=name).first()
+            if discipline and not discipline.departments.exists():
+                discipline.delete()
+
     @transaction.atomic
     def handle(self, *args, **options):
+        self.remove_previous_sample()
         created = {'universities': 0, 'disciplines': 0, 'departments': 0, 'subjects': 0, 'courses': 0}
         universities = {}
         disciplines = {}
