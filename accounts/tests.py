@@ -69,6 +69,16 @@ class AuthenticationFlowTests(TestCase):
         self.assertEqual(self.post_json('/api/v1/auth/login/', {'email': 'student@example.com', 'password': 'SecurePassphrase123!'}).status_code, 401)
         self.assertEqual(self.post_json('/api/v1/auth/login/', {'email': 'student@example.com', 'password': 'AnotherStrongPass456!'}).status_code, 200)
 
+    def test_refresh_rejects_account_without_verified_email(self):
+        self.verify(self.register())
+        credentials = self.post_json('/api/v1/auth/login/', {
+            'email': 'student@example.com', 'password': 'SecurePassphrase123!',
+        }).json()
+        User.objects.filter(email='student@example.com').update(email_verified_at=None)
+        response = self.post_json('/api/v1/auth/refresh/', {'refresh_token': credentials['refresh_token']})
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(set(response.json()), {'error'})
+
     def test_email_uniqueness_and_generic_reset_response(self):
         self.register()
         response = self.post_json('/api/v1/auth/register/', {'email': 'STUDENT@example.com', 'password': 'SecurePassphrase123!'})

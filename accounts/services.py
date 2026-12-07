@@ -189,7 +189,7 @@ def rotate_refresh_token(raw_token):
             raise AuthError('Invalid refresh token.', 401)
         user = User.objects.select_for_update().filter(id=candidate.user_id).first()
         session = AuthSession.objects.select_for_update().filter(id=candidate.id).first()
-        if not user or not session or session.refresh_token_hash != digest or session.revoked_at or session.expires_at <= timezone.now() or user.status != AccountStatus.ACTIVE:
+        if not user or not session or session.refresh_token_hash != digest or session.revoked_at or session.expires_at <= timezone.now() or user.status != AccountStatus.ACTIVE or not user.email_verified_at:
             raise AuthError('Invalid refresh token.', 401)
         replacement = new_raw_token()
         session.refresh_token_hash = token_hash(replacement)

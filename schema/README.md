@@ -12,4 +12,4 @@ The diagram was transferred from the UI planning workspace and adapted to the ba
 
 The DBML enums describe allowed values. When writing Django models, choose `TextChoices`/`CharField` or native MySQL enums deliberately, and keep the migration representation consistent. Do not generate SQL directly from this diagram without reviewing Django model field types, indexes, and constraints.
 
-The project currently has no application models or database migrations. Define the custom user model before the first migration.
+The `accounts`, `academics`, `profiles`, and `notes` apps now implement the first 18 tables through Django models and migrations. The custom `accounts.User` model was defined in the first migration. The six discussion, moderation, reporting, and notification tables remain design work for later backend modules. Keep the DBML and migrations in sync as those modules are added.

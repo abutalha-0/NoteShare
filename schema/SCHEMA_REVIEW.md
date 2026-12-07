@@ -1,6 +1,6 @@
 # Fieldnotes database review
 
-**Verdict:** The proposed 24-table schema is suitable for the current UI concept and the agreed maximum of five external resource links per note. It is a design specification, not evidence that Django models or migrations have been implemented. Define and reconcile the intended `AUTH_USER_MODEL` before the first migration.
+**Verdict at design review:** The proposed 24-table schema is suitable for the UI concept and the agreed maximum of five external resource links per note. This review predates implementation. The `accounts`, `academics`, `profiles`, and `notes` apps now implement 18 of the tables with a custom `accounts.User` model and migrations; the six remaining tables are still design specifications.
 
 ## UI coverage checked
 

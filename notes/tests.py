@@ -200,6 +200,16 @@ class NoteApiTests(TestCase):
             self.assertFalse(default_storage.exists(new_key))
             self.assertFalse(NotePdfAsset.objects.filter(note_id=note_id).exists())
 
+    def test_moderated_draft_cannot_remove_pdf(self):
+        with tempfile.TemporaryDirectory() as temp_dir, override_settings(MEDIA_ROOT=temp_dir):
+            note_id = self.draft()
+            path = f'/api/v1/notes/me/{note_id}/pdf/'
+            self.assertEqual(self.client.post(path, {'pdf': self.pdf_upload()}, **self.auth(self.author)).status_code, 200)
+            Note.objects.filter(pk=note_id).update(moderation_hidden_at=timezone.now())
+            response = self.client.delete(path, **self.auth(self.author))
+            self.assertEqual(response.status_code, 409)
+            self.assertTrue(NotePdfAsset.objects.filter(note_id=note_id).exists())
+
     def test_soft_deletion_and_suspended_publisher_hide_note(self):
         with tempfile.TemporaryDirectory() as temp_dir, override_settings(MEDIA_ROOT=temp_dir):
             note_id = self.draft()

@@ -163,8 +163,8 @@ def upload_pdf(user, note_id, upload):
 def remove_pdf(user, note_id):
     with transaction.atomic():
         note = owned_note(user, note_id, lock=True)
-        if note.status != NoteStatus.DRAFT:
-            raise NoteError('Published PDFs cannot be removed.', 409)
+        if note.status != NoteStatus.DRAFT or note.moderation_hidden_at:
+            raise NoteError('PDFs can only be changed on unrestricted drafts.', 409)
         asset = NotePdfAsset.objects.filter(note=note).first()
         if asset:
             key = asset.storage_key
