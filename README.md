@@ -1,4 +1,6 @@
-# Fieldnotes backend
+# Fieldnotes
+
+The new modular React foundation is in [client/README.md](./client/README.md). The original static design reference remains in `Frontend/`.
 
 Django REST Framework API backend using MySQL through Oracle's Connector/Python backend. The modules cover authentication, the academic directory, profiles, notes, independent discussions, reporting and moderation, and notifications.
 

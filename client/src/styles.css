@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
+
+:root{font-family:'DM Sans',sans-serif;color:#172c39;background:#e7edf0;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid #c24f37;outline-offset:3px}
+.app-shell{min-height:100vh;display:flex;flex-direction:column}
+.masthead{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 30px;border-bottom:1px solid #172c39;background:#e7edf0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 24px/1 'Libre Baskerville',serif;letter-spacing:-.07em}
+.brand-mark{display:grid;place-items:center;position:relative;width:38px;height:38px;border:1px solid #172c39;background:#ef9f70;font:700 28px/1 'Libre Baskerville',serif}
+.brand-mark span{position:absolute;top:-7px;right:-8px;color:#b9442d;font:15px/1 'DM Sans',sans-serif}
+.masthead-center,.window-bar,.sidebar-caption,.sidebar-footer,.eyebrow{font-family:'DM Mono',monospace;letter-spacing:.06em}
+.masthead-center{font-size:10px;color:#546b77}
+.masthead-actions{display:flex;align-items:center;gap:12px}
+.theme-toggle{width:38px;height:38px;border:1px solid #172c39;background:#f9f8f1;color:#172c39;font-size:23px;line-height:1}
+.theme-toggle:hover{background:#ef9f70}
+.workspace{display:grid;grid-template-columns:220px minmax(0,1fr);flex:1;min-height:0}
+.sidebar{display:flex;flex-direction:column;padding:32px 12px 22px;background:#dbe6e9;border-right:1px solid #172c39}
+.sidebar-caption{margin:0 12px 20px;color:#60747e;font-size:10px}
+.main-nav{display:grid;gap:5px}
+.nav-item{display:flex;align-items:center;gap:13px;min-height:43px;padding:9px 12px;border:1px solid transparent;text-decoration:none;font-size:13px;font-weight:600}
+.nav-item:hover{border-color:#172c39;background:#edf1ed}
+.nav-item.is-active{border-color:#172c39;background:#f5eee0;box-shadow:3px 3px 0 #172c39}
+.nav-icon{width:22px;text-align:center;color:#b9442d;font-size:21px;line-height:1}
+.sidebar-footer{margin:auto 12px 0;padding-top:26px;color:#71828a;font-size:9px;line-height:1.7}
+.paper-stage{padding:30px;background:repeating-linear-gradient(0deg,#e7edf0 0,#e7edf0 23px,#d9e3e7 24px)}
+.paper-window{min-height:calc(100vh - 132px);border:1px solid #172c39;background:#faf9f3;box-shadow:6px 6px 0 #bdcbd0}
+.window-bar{display:flex;justify-content:space-between;gap:16px;padding:10px 17px;border-bottom:1px solid #172c39;background:#ef9f70;font-size:10px;font-weight:500}
+.feature-page{max-width:1180px;margin:0 auto;padding:clamp(32px,6vw,90px)}
+.feature-heading{max-width:730px}
+.eyebrow{color:#b9442d;font-size:11px;font-weight:500}
+h1{margin:17px 0 20px;font:700 clamp(38px,5.5vw,70px)/1.04 'Libre Baskerville',serif;letter-spacing:-.055em}
+.feature-heading p{max-width:570px;margin:0;color:#52676e;font-size:16px;line-height:1.6}
+.empty-panel{max-width:720px;margin-top:60px;padding:28px;border:1px solid #172c39;background:#f1f4ee;box-shadow:4px 4px 0 #172c39}
+.empty-panel h2{margin:12px 0 8px;font:700 25px/1.2 'Libre Baskerville',serif;letter-spacing:-.04em}
+.empty-panel p{margin:0;color:#60747e;font-size:13px;line-height:1.5}
+[data-theme='dark']{color:#e8eeeb;background:#142129}
+[data-theme='dark'] .masthead{background:#142129;border-color:#9badb2}
+[data-theme='dark'] .masthead-center{color:#a9b8bc}
+[data-theme='dark'] .sidebar{background:#1d3038;border-color:#9badb2}
+[data-theme='dark'] .nav-item:hover{background:#263f47;border-color:#9badb2}
+[data-theme='dark'] .nav-item.is-active{background:#35494c;border-color:#c0d0d0;box-shadow:3px 3px 0 #768c94}
+[data-theme='dark'] .paper-stage{background:repeating-linear-gradient(0deg,#142129 0,#142129 23px,#233741 24px)}
+[data-theme='dark'] .paper-window{background:#1b2c34;border-color:#9badb2;box-shadow:6px 6px 0 #0d181d}
+[data-theme='dark'] .window-bar,[data-theme='dark'] .brand-mark{color:#172c39}
+[data-theme='dark'] .feature-heading p{color:#bdc9c9}
+[data-theme='dark'] .empty-panel{background:#24383e;border-color:#9badb2;box-shadow:4px 4px 0 #101d22}
+[data-theme='dark'] .empty-panel p{color:#a9b8bc}
+@media(max-width:760px){.masthead{height:60px;padding:0 16px}.masthead-center{display:none}.workspace{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid #172c39;padding:10px 12px}.sidebar-caption,.sidebar-footer{display:none}.main-nav{display:flex;gap:6px;overflow-x:auto}.nav-item{flex:none;min-height:38px;padding:7px 10px;font-size:11px;gap:7px}.nav-icon{width:16px;font-size:16px}.paper-stage{padding:12px}.paper-window{min-height:calc(100vh - 145px)}.feature-page{padding:42px 22px}.empty-panel{margin-top:40px}}
