@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'academics',
     'profiles',
     'notes',
+    'discussions',
 ]
 
 MIDDLEWARE = [
