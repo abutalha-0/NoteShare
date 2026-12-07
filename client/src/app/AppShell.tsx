@@ -72,8 +72,10 @@ export function AppShell() {
     const refreshNotifications = () => { notificationsApi.list().then(page => { if (active) setUnreadCount(page.unread_count); }).catch(() => undefined); };
     refreshNotifications();
     window.addEventListener('fieldnotes:notifications-changed', refreshNotifications);
-    if (account?.roles.includes('moderator') || account?.roles.includes('admin')) moderationApi.cases('open').then(page => { if (active) setReviewCount(page.count); }).catch(() => undefined);
-    return () => { active = false; window.removeEventListener('fieldnotes:notifications-changed', refreshNotifications); };
+    const refreshModeration = () => { if (account?.roles.includes('moderator') || account?.roles.includes('admin')) moderationApi.cases('open').then(page => { if (active) setReviewCount(page.count); }).catch(() => undefined); };
+    refreshModeration();
+    window.addEventListener('fieldnotes:moderation-changed', refreshModeration);
+    return () => { active = false; window.removeEventListener('fieldnotes:notifications-changed', refreshNotifications); window.removeEventListener('fieldnotes:moderation-changed', refreshModeration); };
   }, [signedIn, account?.id, location.pathname]);
 
   return (
