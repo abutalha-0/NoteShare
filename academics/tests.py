@@ -1,5 +1,7 @@
 import json
+from io import StringIO
 
+from django.core.management import call_command
 from django.test import Client, TestCase
 from django.utils import timezone
 
@@ -28,6 +30,19 @@ class AcademicDirectoryTests(TestCase):
 
     def url(self, resource, item=None):
         return f'/api/v1/academics/{resource}/' + (f'{item.id}/' if item is not None else '')
+
+    def test_bangladesh_seed_is_repeatable_and_courses_match_departments(self):
+        output = StringIO()
+        call_command('seed_bangladesh_academics', stdout=output)
+        self.assertEqual(AcademicDepartment.objects.count(), 10)
+        self.assertEqual(Subject.objects.count(), 18)  # Includes the test's existing Algorithms subject.
+        self.assertEqual(Course.objects.count(), 21)  # Includes the test's existing CSE220 course.
+        first_counts = (University.objects.count(), Discipline.objects.count(), AcademicDepartment.objects.count(), Subject.objects.count(), Course.objects.count())
+        call_command('seed_bangladesh_academics', stdout=output)
+        self.assertEqual(first_counts, (University.objects.count(), Discipline.objects.count(), AcademicDepartment.objects.count(), Subject.objects.count(), Course.objects.count()))
+        course = Course.objects.get(department__university__code='DU', department__code='CSE', code='CSE2201')
+        self.assertEqual(course.subject.slug, 'database-systems')
+        self.assertEqual(course.name, 'Database Management System')
 
     def write(self, method, path, data, user=None):
         headers = {'HTTP_AUTHORIZATION': 'Bearer ' + create_access_token(user)} if user else {}

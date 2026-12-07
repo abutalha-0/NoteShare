@@ -4,5 +4,6 @@
 .auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
 .auth-links button{border:0;border-bottom:1px solid currentColor;background:transparent;padding:3px 0;color:var(--red);font:600 12px var(--sans)}
 .auth-error{color:var(--red)!important}
+.form-hint{color:var(--muted);font:11px/1.5 var(--sans);margin:2px 0 10px}
 .avatar{display:grid;place-items:center;text-decoration:none}
 .top-notifications{place-items:center}
