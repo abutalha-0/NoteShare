@@ -111,3 +111,15 @@ class AcademicDirectoryTests(TestCase):
         self.assertEqual(self.client.get(self.url('departments'), {'university': 'bad'}).status_code, 400)
         self.assertEqual(self.client.get(self.url('courses'), {'unknown': 'x'}).status_code, 400)
         self.assertEqual(self.client.get(self.url('nothing')).status_code, 404)
+
+    def test_drf_transport_errors_and_public_authentication(self):
+        invalid = self.client.get(self.url('universities'), HTTP_AUTHORIZATION='Bearer invalid')
+        self.assertEqual(invalid.status_code, 401)
+        self.assertEqual(set(invalid.json()), {'error'})
+        self.assertEqual(invalid['Cache-Control'], 'no-store')
+        unsupported = self.client.post(self.url('universities'), data='{}', content_type='text/plain', HTTP_AUTHORIZATION='Bearer ' + create_access_token(self.admin))
+        self.assertEqual(unsupported.status_code, 415)
+        self.assertEqual(set(unsupported.json()), {'error'})
+        wrong_method = self.client.put(self.url('universities'), data='{}', content_type='application/json')
+        self.assertEqual(wrong_method.status_code, 405)
+        self.assertEqual(set(wrong_method.json()), {'error'})

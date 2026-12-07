@@ -166,3 +166,11 @@ class ProfileApiTests(TestCase):
         self.assertEqual(self.patch({'display_name': 'A\nB'}).status_code, 400)
         self.assertEqual(self.client.patch('/api/v1/profiles/me/', data='bad', content_type='application/json', **self.auth()).status_code, 400)
         self.assertEqual(self.client.get('/api/v1/profiles/me/avatar/', **self.auth()).status_code, 404)
+
+    def test_drf_transport_errors(self):
+        unsupported = self.client.patch('/api/v1/profiles/me/', data='{}', content_type='text/plain', **self.auth())
+        self.assertEqual(unsupported.status_code, 415)
+        self.assertEqual(set(unsupported.json()), {'error'})
+        wrong_method = self.client.post('/api/v1/profiles/me/', data='{}', content_type='application/json', **self.auth())
+        self.assertEqual(wrong_method.status_code, 405)
+        self.assertEqual(set(wrong_method.json()), {'error'})

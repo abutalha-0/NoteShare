@@ -6,14 +6,6 @@ from rest_framework.exceptions import AuthenticationFailed
 from .services import AuthError, authenticate_access_token
 
 
-def authenticated_user(request):
-    authorization = request.headers.get('Authorization', '')
-    scheme, separator, token = authorization.partition(' ')
-    if scheme.lower() != 'bearer' or not separator or not token.strip():
-        raise AuthError('A Bearer access token is required.', 401)
-    return authenticate_access_token(token.strip())
-
-
 class JWTAuthentication(BaseAuthentication):
     """Authenticate this project's signed access tokens with DRF."""
 

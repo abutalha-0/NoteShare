@@ -8,23 +8,6 @@ from .queries import public_note
 from .validation import NoteError, parse_uuid, validate_comment_body
 
 
-def serialize(comment):
-    unavailable = comment.deleted_at is not None or comment.moderation_hidden_at is not None
-    profile = getattr(comment.author, 'profile', None) if not unavailable else None
-    return {
-        'id': str(comment.id),
-        'parent_comment_id': str(comment.parent_comment_id) if comment.parent_comment_id else None,
-        'body': None if unavailable else comment.body,
-        'author': None if unavailable else {
-            'id': str(comment.author_id),
-            'display_name': profile.display_name if profile and profile.display_name else 'Fieldnotes member',
-        },
-        'state': 'moderated' if comment.moderation_hidden_at else 'deleted' if comment.deleted_at else 'visible',
-        'created_at': comment.created_at.isoformat(),
-        'updated_at': comment.updated_at.isoformat(),
-    }
-
-
 def list_comments(note_id):
     note = public_note(note_id)
     return NoteComment.objects.filter(note=note).select_related('author', 'author__profile').order_by('created_at', 'id')
@@ -74,4 +57,4 @@ def delete_comment(user, note_id, comment_id):
         if not comment.deleted_at:
             comment.deleted_at = timezone.now()
             comment.save(update_fields=['deleted_at', 'updated_at'])
-    return serialize(comment)
+    return comment

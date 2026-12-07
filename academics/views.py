@@ -1,49 +1,18 @@
-"""Public directory reads and administrator-only changes."""
+"""DRF endpoints for public academic lookup and administrator changes."""
 
-import json
-from functools import wraps
+from rest_framework.response import Response
 
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from config.api import FieldnotesAPIView, json_object
 
-from accounts.services import AuthError
-
-from . import services
-
-
-def api(handler):
-    @wraps(handler)
-    def wrapped(request, *args, **kwargs):
-        try:
-            response = handler(request, *args, **kwargs)
-        except (services.DirectoryError, AuthError) as exc:
-            response = JsonResponse({'error': str(exc)}, status=exc.status)
-        response['Cache-Control'] = 'no-store'
-        return response
-    return csrf_exempt(wrapped)
-
-
-def json_body(request):
-    if len(request.body) > 16384:
-        raise services.DirectoryError('Request body is too large.', 413)
-    try:
-        data = json.loads(request.body)
-    except (ValueError, UnicodeDecodeError) as exc:
-        raise services.DirectoryError('A JSON object is required.') from exc
-    if not isinstance(data, dict):
-        raise services.DirectoryError('A JSON object is required.')
-    return data
+from . import serializers, services
+from .permissions import IsAcademicAdmin
 
 
 def include_inactive(request):
-    value = request.GET.get('include_inactive', 'false').lower()
+    value = request.query_params.get('include_inactive', 'false').lower()
     if value not in {'true', 'false'}:
         raise services.DirectoryError('include_inactive must be true or false.')
-    if value == 'true':
-        services.administrator(request)
-        return True
-    return False
+    return value == 'true'
 
 
 def page_number(value, field, default, maximum=None):
@@ -58,34 +27,41 @@ def page_number(value, field, default, maximum=None):
     return number
 
 
-@require_http_methods(['GET', 'POST'])
-@api
-def collection(request, resource):
-    services.resource_model(resource)
-    if request.method == 'POST':
-        services.administrator(request)
-        item = services.save_item(resource, json_body(request))
-        return JsonResponse(services.serialize(resource, item), status=201)
-    query = services.filter_queryset(resource, request.GET, include_inactive(request))
-    limit = page_number(request.GET.get('limit'), 'limit', 50, 100)
-    offset = page_number(request.GET.get('offset'), 'offset', 0)
-    total = query.count()
-    return JsonResponse({
-        'count': total,
-        'limit': limit,
-        'offset': offset,
-        'results': [services.serialize(resource, item) for item in query[offset:offset + limit]],
-    })
+class AcademicAPIView(FieldnotesAPIView):
+    domain_errors = FieldnotesAPIView.domain_errors + (services.DirectoryError,)
+
+    def get_permissions(self):
+        restricted_read = self.request.query_params.get('include_inactive', 'false').lower() == 'true'
+        if self.request.method in {'POST', 'PATCH'} or restricted_read:
+            return [IsAcademicAdmin()]
+        return super().get_permissions()
 
 
-@require_http_methods(['GET', 'PATCH'])
-@api
-def detail(request, resource, item_id):
-    services.resource_model(resource)
-    if request.method == 'PATCH':
-        services.administrator(request)
-        item = services.get_item(resource, item_id, include_inactive=True)
-        item = services.save_item(resource, json_body(request), item)
-    else:
+class CollectionView(AcademicAPIView):
+    def get(self, request, resource):
+        query = services.filter_queryset(resource, request.query_params, include_inactive(request))
+        limit = page_number(request.query_params.get('limit'), 'limit', 50, 100)
+        offset = page_number(request.query_params.get('offset'), 'offset', 0)
+        return Response({
+            'count': query.count(), 'limit': limit, 'offset': offset,
+            'results': [serializers.serialize(resource, item) for item in query[offset:offset + limit]],
+        })
+
+    def post(self, request, resource):
+        services.resource_model(resource)
+        data = json_object(request, max_bytes=16384, error_class=services.DirectoryError)
+        item = services.save_item(resource, data)
+        return Response(serializers.serialize(resource, item), status=201)
+
+
+class DetailView(AcademicAPIView):
+    def get(self, request, resource, item_id):
         item = services.get_item(resource, item_id, include_inactive(request))
-    return JsonResponse(services.serialize(resource, item))
+        return Response(serializers.serialize(resource, item))
+
+    def patch(self, request, resource, item_id):
+        services.resource_model(resource)
+        item = services.get_item(resource, item_id, include_inactive=True)
+        data = json_object(request, max_bytes=16384, error_class=services.DirectoryError)
+        item = services.save_item(resource, data, item)
+        return Response(serializers.serialize(resource, item))

@@ -57,11 +57,6 @@ The backend modules own validation, permissions, visibility, and persistence. Th
 
 Standalone discussions, notifications, reporting, and moderation have schema designs but no implemented endpoints. Their paths, response types, event rules, and permissions must be specified before each module is built. The static frontend's sample reads, votes, notification counts, and moderation queue are not API contracts.
 
-## Known differences to resolve during DRF migration
+## DRF transport implementation
 
-1. Accounts already uses DRF `APIView`; academics, profiles, and notes use Django function views with their own JSON parsing and error wrappers.
-2. Accounts returns `415` for a wrong JSON content type. The other JSON endpoints currently parse the body without consistently checking that header.
-3. Method errors from Django's `require_http_methods` are not guaranteed to use the shared `{ "error": string }` shape.
-4. Request size and pagination bounds vary by module as stated above. Preserve the documented limits during refactoring; change them only with explicit contract and test updates.
-
-These differences are migration work, not a claim that current code already conforms to every target rule.
+All four implemented modules use DRF `APIView` classes. `config/api.py` supplies the JSON parser, error envelope, Bearer authentication, and `Cache-Control` behavior. Academics, profiles, and notes use response mapping in their own `serializers.py` modules; their existing services retain business validation. JSON endpoints return `415` for unsupported content types and `405` errors use the shared error envelope. Module-specific body size and pagination bounds remain as stated above.

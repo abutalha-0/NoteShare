@@ -222,3 +222,15 @@ class NoteApiTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Note.objects.filter(pk=note_id).update(status=NoteStatus.PUBLISHED, published_at=None)
+
+    def test_drf_transport_errors_and_public_authentication(self):
+        invalid = self.client.get('/api/v1/notes/', HTTP_AUTHORIZATION='Bearer invalid')
+        self.assertEqual(invalid.status_code, 401)
+        self.assertEqual(set(invalid.json()), {'error'})
+        self.assertEqual(invalid['Cache-Control'], 'no-store')
+        unsupported = self.client.post('/api/v1/notes/me/', data='{}', content_type='text/plain', **self.auth(self.author))
+        self.assertEqual(unsupported.status_code, 415)
+        self.assertEqual(set(unsupported.json()), {'error'})
+        wrong_method = self.client.put('/api/v1/notes/', data='{}', content_type='application/json')
+        self.assertEqual(wrong_method.status_code, 405)
+        self.assertEqual(set(wrong_method.json()), {'error'})

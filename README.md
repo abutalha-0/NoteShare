@@ -30,7 +30,7 @@ Then verify the project:
 
 The APIs are documented in [accounts/API.md](./accounts/API.md), [academics/API.md](./academics/API.md), [profiles/API.md](./profiles/API.md), and [notes/API.md](./notes/API.md). Configure `JWT_SIGNING_KEY` to a long random value in production; if omitted, Django's secret key is used. Configure the `EMAIL_*` settings for outgoing verification and reset messages. In local debug mode, email defaults to the console. Profile avatars and note PDFs use `MEDIA_ROOT` for local development; configure durable private storage for production.
 
-The account endpoints use DRF `APIView` classes in `accounts/views.py`. Request and account-response serializers are in `accounts/serializers.py`; `accounts/authentication.py` provides bearer authentication for protected views. Database and token rules remain in `accounts/services.py`. Requests use JSON and responses are rendered as JSON.
+All four API apps use DRF `APIView` classes and a shared JSON/error transport in `config/api.py`. Bearer authentication is implemented in `accounts/authentication.py`; the academic admin role is checked by `academics/permissions.py`. Wire response mapping lives in each app's `serializers.py`, while domain rules remain in services and queries. JSON endpoints use DRF's JSON parser, and file uploads use the multipart parser. The shared contract and TypeScript wire types are in `contracts/`.
 
 Run the API test suites without a MySQL server:
 

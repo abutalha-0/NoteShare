@@ -1,73 +1,56 @@
-"""Own and public profile API."""
+"""DRF endpoints for own and public profiles."""
 
-import json
-from functools import wraps
+from django.http import FileResponse
+from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
-from django.http import FileResponse, JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from config.api import FieldnotesAPIView, json_object
 
-from accounts.authentication import authenticated_user
-from accounts.services import AuthError
-
-from . import services
+from . import serializers, services
 
 
-def api(handler):
-    @wraps(handler)
-    def wrapped(request, *args, **kwargs):
-        try:
-            response = handler(request, *args, **kwargs)
-        except (services.ProfileError, AuthError) as exc:
-            response = JsonResponse({'error': str(exc)}, status=exc.status)
-        response['Cache-Control'] = 'no-store'
-        return response
-    return csrf_exempt(wrapped)
+class ProfileAPIView(FieldnotesAPIView):
+    domain_errors = FieldnotesAPIView.domain_errors + (services.ProfileError,)
 
 
-def json_body(request):
-    if len(request.body) > 16384:
-        raise services.ProfileError('Request body is too large.', 413)
-    try:
-        data = json.loads(request.body)
-    except (ValueError, UnicodeDecodeError) as exc:
-        raise services.ProfileError('A JSON object is required.') from exc
-    if not isinstance(data, dict):
-        raise services.ProfileError('A JSON object is required.')
-    return data
+class MeView(ProfileAPIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(serializers.serialize(services.own_profile(request.user), owner=True))
+
+    def patch(self, request):
+        data = json_object(request, max_bytes=16384, error_class=services.ProfileError)
+        return Response(serializers.serialize(services.update_profile(request.user, data), owner=True))
 
 
-@require_http_methods(['GET', 'PATCH'])
-@api
-def me(request):
-    user = authenticated_user(request)
-    profile = services.own_profile(user) if request.method == 'GET' else services.update_profile(user, json_body(request))
-    return JsonResponse(services.serialize(profile, owner=True))
+class PublicView(ProfileAPIView):
+    def get(self, request, user_id):
+        return Response(serializers.serialize(services.public_profile(user_id)))
 
 
-@require_http_methods(['GET'])
-@api
-def public(request, user_id):
-    return JsonResponse(services.serialize(services.public_profile(user_id)))
+class MyAvatarView(ProfileAPIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return FileResponse(services.avatar_file(services.own_profile(request.user)), content_type='image/webp')
+
+    def post(self, request):
+        profile = services.set_avatar(request.user, request.FILES.get('avatar'))
+        return Response({'avatar_url': serializers.serialize(profile, owner=True)['avatar_url']})
+
+    def delete(self, request):
+        services.remove_avatar(request.user)
+        return Response({'avatar_url': None})
+
+    def get_parsers(self):
+        return [MultiPartParser()]
 
 
-@require_http_methods(['GET', 'POST', 'DELETE'])
-@api
-def my_avatar(request):
-    user = authenticated_user(request)
-    if request.method == 'POST':
-        profile = services.set_avatar(user, request.FILES.get('avatar'))
-        return JsonResponse({'avatar_url': services.serialize(profile, owner=True)['avatar_url']})
-    if request.method == 'DELETE':
-        services.remove_avatar(user)
-        return JsonResponse({'avatar_url': None})
-    return FileResponse(services.avatar_file(services.own_profile(user)), content_type='image/webp')
-
-
-@require_http_methods(['GET'])
-@api
-def public_avatar(request, user_id):
-    profile = services.public_profile(user_id)
-    if not profile.show_avatar:
-        raise services.ProfileError('Avatar not found.', 404)
-    return FileResponse(services.avatar_file(profile), content_type='image/webp')
+class PublicAvatarView(ProfileAPIView):
+    def get(self, request, user_id):
+        profile = services.public_profile(user_id)
+        if not profile.show_avatar:
+            raise services.ProfileError('Avatar not found.', 404)
+        return FileResponse(services.avatar_file(profile), content_type='image/webp')

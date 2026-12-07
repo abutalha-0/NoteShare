@@ -16,7 +16,7 @@ Base path: `/api/v1/auth/`. Send `Content-Type: application/json` for POST reque
 
 Passwords must pass Django's configured validators, including a minimum of 12 characters. Email addresses are trimmed and lowercased. Registration creates a pending account with the student role. Verification tokens are valid for 24 hours; reset tokens for 1 hour. Issuing a new action token invalidates earlier unused tokens of the same purpose.
 
-Access tokens are signed HS256 JWTs valid for 15 minutes. Refresh tokens are opaque random values valid for 30 days; only SHA-256 hashes are stored. Each refresh rotates its token, so the prior value cannot be reused. Logout and password reset revoke refresh sessions. Already issued access tokens remain valid until their short expiry unless the account is suspended. Future API apps can use `accounts.authentication.authenticated_user(request)` for bearer authentication.
+Access tokens are signed HS256 JWTs valid for 15 minutes. Refresh tokens are opaque random values valid for 30 days; only SHA-256 hashes are stored. Each refresh rotates its token, so the prior value cannot be reused. Logout and password reset revoke refresh sessions. Already issued access tokens remain valid until their short expiry unless the account is suspended. The API apps use `accounts.authentication.JWTAuthentication` for bearer authentication.
 
 The default debug email backend prints verification and reset tokens to the server console when `AUTH_FRONTEND_URL` is empty. Set `AUTH_FRONTEND_URL` to generate browser links instead. Production requires an SMTP backend and a long random `JWT_SIGNING_KEY`.
 
