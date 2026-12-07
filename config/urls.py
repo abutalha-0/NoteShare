@@ -25,4 +25,5 @@ urlpatterns = [
     path('api/v1/notes/', include('notes.urls')),
     path('api/v1/discussions/', include('discussions.urls')),
     path('api/v1/moderation/', include('moderation.urls')),
+    path('api/v1/notifications/', include('notifications.urls')),
 ]

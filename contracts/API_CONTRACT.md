@@ -1,6 +1,6 @@
 # Fieldnotes API contract
 
-This document defines the shared contract for the modular DRF backend and React client. The existing endpoint descriptions in `accounts/API.md`, `academics/API.md`, `profiles/API.md`, and `notes/API.md` remain the detailed feature references. `contracts/api.ts` defines the response and request types for the implemented modules. Changes to an existing endpoint must update its feature document, these shared types, and its tests in the same task.
+This document defines the shared contract for the modular DRF backend and React client. Each app's `API.md` gives endpoint details. `contracts/api.ts` defines the response and request types for implemented modules. Changes to an endpoint must update its feature document, these shared types, and its tests in the same task.
 
 ## Version and transport
 
@@ -38,6 +38,9 @@ The frontend will keep tokens in one authentication module rather than feature c
 | Academics | `/api/v1/academics/` | Five public collections and details. | Admin `POST` collection and `PATCH` detail. |
 | Profiles | `/api/v1/profiles/` | Own/public profile and access-checked avatar. | Owner profile `PATCH`, avatar `POST`/`DELETE`. |
 | Notes | `/api/v1/notes/` | Explore, detail, PDF, comments, own notes, saved notes. | Drafts, metadata, PDF, resources, publish/archive, likes, saves, comments. |
+| Discussions | `/api/v1/discussions/` | Public topics and threaded replies, own topics. | Create, edit, close, or soft-delete topics; create, edit, or soft-delete replies. |
+| Moderation | `/api/v1/moderation/` | Moderator case queue and case history. | Member reports and moderator actions. |
+| Notifications | `/api/v1/notifications/` | Recipient-scoped inbox and unread count. | Mark an owned item read. |
 
 Collection pagination defaults to 50 for academics and 30 for notes, with a maximum limit of 100. Both use a zero-based `offset`. Academic search uses `q` and may filter departments/courses by related UUIDs. Note explore uses `q`, academic IDs, publisher ID, `kind`, and `order=recent|liked`. The React client must send backend IDs, not the prototype's display labels or sample IDs.
 
@@ -55,8 +58,8 @@ Profile public responses omit private values by returning `null` or `[]` for hid
 
 The backend modules own validation, permissions, visibility, and persistence. The React modules own presentation, local form state, and API calls. The client never decides whether hidden content is public or whether a user is an admin; the server enforces those rules.
 
-Standalone discussions, notifications, reporting, and moderation have schema designs but no implemented endpoints. Their paths, response types, event rules, and permissions must be specified before each module is built. The static frontend's sample reads, votes, notification counts, and moderation queue are not API contracts.
+Discussion, moderation, and notification paths are detailed in their app API documents. New-note recipients are active, verified members in the note's department, excluding the publisher. Notification destinations are access-checked when the inbox is read. Static frontend sample reads, votes, and notification counts are not API contracts.
 
 ## DRF transport implementation
 
-All four implemented modules use DRF `APIView` classes. `config/api.py` supplies the JSON parser, error envelope, Bearer authentication, and `Cache-Control` behavior. Academics, profiles, and notes use response mapping in their own `serializers.py` modules; their existing services retain business validation. JSON endpoints return `415` for unsupported content types and `405` errors use the shared error envelope. Module-specific body size and pagination bounds remain as stated above.
+All implemented modules use DRF `APIView` classes. `config/api.py` supplies the JSON parser, error envelope, Bearer authentication, and `Cache-Control` behavior. Each app owns its response mapping and business validation. JSON endpoints return `415` for unsupported content types and `405` errors use the shared error envelope. Module-specific body size and pagination bounds are documented in their app API files.

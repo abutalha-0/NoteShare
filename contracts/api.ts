@@ -135,3 +135,43 @@ export interface NoteComment {
 export interface LikeResult { liked: boolean; like_count: number }
 export interface SaveResult { saved: boolean }
 export interface CommentInput { body: string; parent_comment_id?: UUID | null }
+
+export type DiscussionStatus = 'open' | 'closed';
+export interface DiscussionTopic {
+  id: UUID; title: string; description: string | null; status: DiscussionStatus;
+  author: PublisherRef; reply_count: number; created_at: ISODateTime;
+  updated_at: ISODateTime; closed_at: ISODateTime | null;
+}
+export interface DiscussionReply {
+  id: UUID; parent_reply_id: UUID | null; body: string | null;
+  author: PublisherRef | null; state: 'visible' | 'deleted' | 'moderated';
+  created_at: ISODateTime; updated_at: ISODateTime;
+}
+export interface DiscussionTopicInput { title: string; description?: string | null }
+export interface DiscussionReplyInput { body: string; parent_reply_id?: UUID | null }
+
+export type ReportReason = 'inaccurate' | 'copyright' | 'spam' | 'off_topic' | 'harassment' | 'privacy' | 'other';
+export type ModerationTargetType = 'note' | 'note_comment' | 'discussion_topic' | 'discussion_reply' | 'profile_user';
+export type ModerationCaseStatus = 'open' | 'reviewing' | 'resolved';
+export type ModerationActionKind = 'begin_review' | 'dismiss' | 'hide_content' | 'restore_content' | 'suspend_account' | 'reopen';
+export interface ReportInput { target_type: ModerationTargetType; target_id: UUID; reason: ReportReason; details?: string | null }
+export interface ReportReceipt { id: UUID; case_id: UUID; reason: ReportReason; created_at: ISODateTime }
+export interface ModerationActionInput { kind: ModerationActionKind; explanation: string }
+export interface ModerationCase {
+  id: UUID; target_type: ModerationTargetType; target_id: UUID;
+  status: ModerationCaseStatus; report_count: number; opened_at: ISODateTime;
+  updated_at: ISODateTime; resolved_at: ISODateTime | null;
+}
+export interface ModerationCaseDetail extends ModerationCase {
+  reports: { id: UUID; reporter_id: UUID; reason: ReportReason; details: string | null; created_at: ISODateTime }[];
+  actions: { id: UUID; kind: ModerationActionKind; moderator_id: UUID; affected_user_id: UUID | null; explanation: string; created_at: ISODateTime }[];
+}
+
+export type NotificationKind = 'discussion_reply' | 'note_comment' | 'note_like' | 'new_note' | 'moderation_update';
+export interface Notification {
+  id: UUID; kind: NotificationKind; actor_id: UUID | null;
+  target: { type: string; id: UUID };
+  message: string; created_at: ISODateTime; read_at: ISODateTime | null;
+  destination: string | null;
+}
+export interface NotificationPage extends Page<Notification> { unread_count: number }

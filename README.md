@@ -1,6 +1,6 @@
 # Fieldnotes backend
 
-Django API backend using MySQL through Oracle's Connector/Python backend. Accounts provides the custom UUID user model and a Django REST Framework JWT authentication API. Academics provides the shared directory. Profiles provides editable owner profiles, public privacy controls, interests, and avatar storage. Notes provides publishing, PDFs, resources, explore, likes, saves, and note discussion. The remaining product apps will be added in later phases.
+Django REST Framework API backend using MySQL through Oracle's Connector/Python backend. The modules cover authentication, the academic directory, profiles, notes, independent discussions, reporting and moderation, and notifications.
 
 ## Local setup
 
@@ -28,14 +28,14 @@ Then verify the project:
 .venv/bin/python manage.py runserver
 ```
 
-The APIs are documented in [accounts/API.md](./accounts/API.md), [academics/API.md](./academics/API.md), [profiles/API.md](./profiles/API.md), and [notes/API.md](./notes/API.md). Configure `JWT_SIGNING_KEY` to a long random value in production; if omitted, Django's secret key is used. Configure the `EMAIL_*` settings for outgoing verification and reset messages. In local debug mode, email defaults to the console. Profile avatars and note PDFs use `MEDIA_ROOT` for local development; configure durable private storage for production.
+The APIs are documented in each app's `API.md` and in [contracts/API_CONTRACT.md](./contracts/API_CONTRACT.md). Configure `JWT_SIGNING_KEY` to a long random value in production; if omitted, Django's secret key is used. Configure the `EMAIL_*` settings for outgoing verification and reset messages. In local debug mode, email defaults to the console. Profile avatars and note PDFs use `MEDIA_ROOT` for local development; configure durable private storage for production.
 
-All four API apps use DRF `APIView` classes and a shared JSON/error transport in `config/api.py`. Bearer authentication is implemented in `accounts/authentication.py`; the academic admin role is checked by `academics/permissions.py`. Wire response mapping lives in each app's `serializers.py`, while domain rules remain in services and queries. JSON endpoints use DRF's JSON parser, and file uploads use the multipart parser. The shared contract and TypeScript wire types are in `contracts/`.
+All seven API apps use DRF `APIView` classes and a shared JSON/error transport in `config/api.py`. Bearer authentication is implemented in `accounts/authentication.py`; the academic admin role is checked by `academics/permissions.py`. Each app keeps response mapping and business rules within its own module. JSON endpoints use DRF's JSON parser, and file uploads use the multipart parser. The shared contract and TypeScript wire types are in `contracts/`.
 
 Run the API test suites without a MySQL server:
 
 ```bash
-.venv/bin/python manage.py test accounts academics profiles notes --settings=config.test_settings
+.venv/bin/python manage.py test --settings=config.test_settings
 ```
 
 The proposed data model is in [schema/fieldnotes.dbml](./schema/fieldnotes.dbml). It was transferred from the UI planning workspace and adapted for MySQL; [schema/README.md](./schema/README.md) records the differences. Local secrets and the virtual environment are ignored by Git.

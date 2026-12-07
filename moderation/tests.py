@@ -7,6 +7,7 @@ from django.utils import timezone
 from accounts.models import AccountRole, AccountStatus, User, UserRole
 from accounts.services import create_access_token
 from discussions.models import DiscussionTopic
+from notifications.models import Notification, NotificationKind
 
 from .models import ModerationCase, Report
 
@@ -48,6 +49,7 @@ class ModerationApiTests(TestCase):
         self.assertEqual(self.action(case_id, 'hide_content', self.reporter).status_code, 403)
         self.assertEqual(self.action(case_id, 'begin_review').json()['status'], 'reviewing')
         self.assertEqual(self.action(case_id, 'hide_content').json()['status'], 'resolved')
+        self.assertEqual(Notification.objects.filter(recipient=self.reporter, kind=NotificationKind.MODERATION_UPDATE).count(), 2)
         self.topic.refresh_from_db()
         self.assertIsNotNone(self.topic.moderation_hidden_at)
         self.assertEqual(self.client.get(f'/api/v1/discussions/{self.topic.id}/').status_code, 404)

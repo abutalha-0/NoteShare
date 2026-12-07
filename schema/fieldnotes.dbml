@@ -362,6 +362,7 @@ Table moderation_cases {
   discussion_reply_id char(32) [ref: > discussion_replies.id]
   profile_user_id char(32) [ref: > profiles.user_id]
   status moderation_case_status [not null, default: 'open']
+  active_target_key varchar(60) [unique, note: 'Service-derived target type and UUID while open/reviewing; null when resolved']
   opened_at datetime(6) [not null]
   updated_at datetime(6) [not null]
   resolved_at datetime(6)

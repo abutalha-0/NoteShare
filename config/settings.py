@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'notes',
     'discussions',
     'moderation',
+    'notifications',
 ]
 
 MIDDLEWARE = [

@@ -146,4 +146,6 @@ def apply_action(user, case_id, data):
             affected_user.save(update_fields=['status', 'updated_at'])
         case.save()
         ModerationAction.objects.create(case=case, moderator=user, affected_user=affected_user, kind=kind, explanation=explanation)
+        from notifications.services import moderation_updated
+        moderation_updated(case, user, target_owner(target_kind, target))
     return serialize_case(case, include_reports=True)

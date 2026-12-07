@@ -63,6 +63,8 @@ def publish_note(user, note_id):
         note.status = NoteStatus.PUBLISHED
         note.published_at = timezone.now()
         note.save(update_fields=['status', 'published_at', 'updated_at'])
+        from notifications.services import note_published
+        note_published(note)
     return note
 
 
@@ -177,7 +179,11 @@ def set_like(user, note_id, liked):
     note = public_note(note_id)
     if liked:
         try:
-            NoteLike.objects.get_or_create(user=user, note=note)
+            with transaction.atomic():
+                _, created = NoteLike.objects.get_or_create(user=user, note=note)
+                if created:
+                    from notifications.services import note_liked
+                    note_liked(note, user)
         except IntegrityError:
             pass
     else:

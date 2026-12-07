@@ -135,6 +135,8 @@ def create_reply(user, topic_id, data):
             if parent is None:
                 raise DiscussionError('Parent reply must belong to this discussion and be available.')
         reply = DiscussionReply.objects.create(topic=topic, author=user, parent_reply=parent, **fields)
+        from notifications.services import discussion_replied
+        discussion_replied(reply)
     return DiscussionReply.objects.select_related('author', 'author__profile').get(pk=reply.pk)
 
 

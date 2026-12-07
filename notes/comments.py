@@ -26,6 +26,8 @@ def create_comment(user, note_id, data):
             if parent is None:
                 raise NoteError('Parent comment must belong to this note and be available.')
         comment = NoteComment.objects.create(note=note, author=user, parent_comment=parent, body=body)
+        from notifications.services import note_commented
+        note_commented(comment)
     return NoteComment.objects.select_related('author', 'author__profile').get(pk=comment.pk)
 
 
