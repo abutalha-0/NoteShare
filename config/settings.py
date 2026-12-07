@@ -76,17 +76,28 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'False').lower() in {'1', 'true', 'yes'}
 
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'mysql.connector.django',
-        'NAME': os.getenv('MYSQL_DATABASE', 'fieldnotes'),
-        'USER': os.getenv('MYSQL_USER', 'fieldnotes'),
-        'PASSWORD': os.getenv('MYSQL_PASSWORD', ''),
-        'HOST': os.getenv('MYSQL_HOST', '127.0.0.1'),
-        'PORT': int(os.getenv('MYSQL_PORT', '3306')),
-        'OPTIONS': {'charset': 'utf8mb4'},
+DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite').strip().lower()
+if DB_ENGINE == 'sqlite':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / os.getenv('SQLITE_NAME', 'db.sqlite3'),
+        }
     }
-}
+elif DB_ENGINE == 'mysql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'mysql.connector.django',
+            'NAME': os.getenv('MYSQL_DATABASE', 'fieldnotes'),
+            'USER': os.getenv('MYSQL_USER', 'fieldnotes'),
+            'PASSWORD': os.getenv('MYSQL_PASSWORD', ''),
+            'HOST': os.getenv('MYSQL_HOST', '127.0.0.1'),
+            'PORT': int(os.getenv('MYSQL_PORT', '3306')),
+            'OPTIONS': {'charset': 'utf8mb4'},
+        }
+    }
+else:
+    raise ValueError('DB_ENGINE must be sqlite or mysql.')
 
 
 # Password validation

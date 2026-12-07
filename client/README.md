@@ -4,15 +4,16 @@ The modular React client uses the existing `Frontend/` design as its visual refe
 
 ## Run locally
 
-Start Django first using the setup in the repository README, then run the client with Node.js 22 or newer and pnpm:
+Start Django first using the setup in the repository README, then run the client with Node.js 22.12 or newer and pnpm 11:
 
 ```bash
 cd client
+cp .env.example .env
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Vite serves `http://localhost:5173` and proxies `/api/v1/` to Django at `http://127.0.0.1:8000`. The example Django environment sets `AUTH_FRONTEND_URL` to Vite so verification and reset emails link back to the React dialog. Local debug email is printed in the Django console.
+Vite serves `http://localhost:5173` and proxies `/api/v1/` to Django at the `API_PROXY_TARGET` value in `client/.env` (`http://127.0.0.1:8000` by default). The example Django environment sets `AUTH_FRONTEND_URL` to Vite so verification and reset emails link back to the React dialog. Local debug email is printed in the Django console.
 
 The app shows real empty states until academic records, users, notes, and discussions exist in the database. Publishing a note creates a draft, uploads a PDF, then publishes it. An upload or publish error leaves the draft in the account; retry from the open form. Tokens remain in memory, so a page reload signs the user out.
 

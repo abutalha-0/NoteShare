@@ -1,12 +1,12 @@
 # Fieldnotes
 
-The new modular React foundation is in [client/README.md](./client/README.md). The original static design reference remains in `Frontend/`.
+Fieldnotes has a Django REST Framework API in the root directory and a React/Vite app in [`client/`](./client/). The original static design is retained in `Frontend/` as a reference.
 
-Django REST Framework API backend using MySQL through Oracle's Connector/Python backend. The modules cover authentication, the academic directory, profiles, notes, independent discussions, reporting and moderation, and notifications.
+## Run locally
 
-## Local setup
+Install Python 3.12, Node.js 22.12 or newer, and pnpm 11. The commands below use a Unix shell; on Windows, use `py -3.12 -m venv .venv`, `.venv\Scripts\python` in place of `.venv/bin/python`, and `copy` in place of `cp`.
 
-Requires Python 3.12 and a local MySQL 8 server.
+From the repository root, prepare the backend:
 
 ```bash
 python3 -m venv .venv
@@ -14,30 +14,46 @@ python3 -m venv .venv
 cp .env.example .env
 ```
 
-Replace the example secret and database password in `.env`. Create a local MySQL database and user with permission to create and change tables:
-
-```sql
-CREATE DATABASE fieldnotes CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'fieldnotes'@'127.0.0.1' IDENTIFIED BY 'replace-with-local-database-password';
-GRANT ALL PRIVILEGES ON fieldnotes.* TO 'fieldnotes'@'127.0.0.1';
-```
-
-Then verify the project:
+If `.env` already exists, keep it instead of copying the template over it. Edit `.env` and replace `DJANGO_SECRET_KEY` with a long random value. For local development, `DB_ENGINE=sqlite` creates `db.sqlite3` when migrations run. The console email backend prints account verification and password reset links in the Django terminal; no mail server is needed. Keep `.env` private.
 
 ```bash
 .venv/bin/python manage.py check
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py runserver
+.venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
 
-The APIs are documented in each app's `API.md` and in [contracts/API_CONTRACT.md](./contracts/API_CONTRACT.md). Configure `JWT_SIGNING_KEY` to a long random value in production; if omitted, Django's secret key is used. Configure the `EMAIL_*` settings for outgoing verification and reset messages. In local debug mode, email defaults to the console. Profile avatars and note PDFs use `MEDIA_ROOT` for local development; configure durable private storage for production.
+In a second terminal, from the repository root, prepare and start the frontend:
 
-All seven API apps use DRF `APIView` classes and a shared JSON/error transport in `config/api.py`. Bearer authentication is implemented in `accounts/authentication.py`; the academic admin role is checked by `academics/permissions.py`. Each app keeps response mapping and business rules within its own module. JSON endpoints use DRF's JSON parser, and file uploads use the multipart parser. The shared contract and TypeScript wire types are in `contracts/`.
+```bash
+cd client
+cp .env.example .env
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-Run the API test suites without a MySQL server:
+Open `http://localhost:5173`. The frontend sends `/api/v1/` requests through Vite to Django. If Django runs on another address, change `API_PROXY_TARGET` in `client/.env` and restart Vite. If Vite runs on another address, update `AUTH_FRONTEND_URL` in the root `.env` so email links open the correct frontend URL. Run both servers at the same time.
+
+To use the app, create an account in React. Follow the verification link printed in the Django terminal, then sign in. The initial directory and notes are empty. Academic records can be created through the [academic API](./academics/API.md) using an administrator account created with `.venv/bin/python manage.py createsuperuser`; the academic API requires its Bearer token. The Django admin site does not manage those records.
+
+## Optional MySQL setup
+
+Set `DB_ENGINE=mysql` in the root `.env` and configure `MYSQL_*` values. MySQL 8 must be running. Before migrating, create the database and a user with permission to create and change tables:
+
+```sql
+CREATE DATABASE fieldnotes CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'fieldnotes'@'127.0.0.1' IDENTIFIED BY 'your-local-password';
+GRANT ALL PRIVILEGES ON fieldnotes.* TO 'fieldnotes'@'127.0.0.1';
+```
+
+Set `MYSQL_PASSWORD=your-local-password` in `.env`, then run `manage.py migrate`. The SQLite and MySQL databases are separate; switching engines does not copy data.
+
+## Verification and code layout
 
 ```bash
 .venv/bin/python manage.py test --settings=config.test_settings
+cd client && pnpm build && pnpm test
 ```
 
-The proposed data model is in [schema/fieldnotes.dbml](./schema/fieldnotes.dbml). It was transferred from the UI planning workspace and adapted for MySQL; [schema/README.md](./schema/README.md) records the differences. Local secrets and the virtual environment are ignored by Git.
+The backend modules are `accounts/`, `academics/`, `profiles/`, `notes/`, `discussions/`, `moderation/`, and `notifications/`. Shared Django configuration is in `config/`; the API contract and TypeScript wire types are in `contracts/`. The React entry point is `client/src/main.tsx`, routes are in `client/src/app/`, and feature screens are in `client/src/features/`. Each API app has an `API.md` file. The proposed MySQL data model is in [schema/fieldnotes.dbml](./schema/fieldnotes.dbml).
+
+Local uploaded avatars and PDFs are stored in the ignored `media/` directory. Deployment needs durable private file storage, a production secret and signing key, and an SMTP email backend.
