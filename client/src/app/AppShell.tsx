@@ -4,7 +4,9 @@ import { useLayoutEffect, useState } from 'react';
 import { routes } from './routes';
 import { AuthDialog } from '../features/auth/AuthDialog';
 import { usePrototypeModal } from './ModalContext';
-import { useNoteDemo } from '../features/explore/NoteDemoState';
+import { useAuth } from '../features/auth/AuthProvider';
+import { notificationsApi } from '../features/notifications/api';
+import { moderationApi } from '../features/moderation/api';
 
 type Theme = 'light' | 'dark';
 
@@ -41,7 +43,9 @@ export function AppShell() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [accountOpen, setAccountOpen] = useState(false);
   const { openUpload } = usePrototypeModal();
-  const { reports } = useNoteDemo();
+  const { account, signedIn } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
   const authLinkMode = location.pathname === '/verify-email' ? 'verify' : location.pathname === '/reset-password' ? 'confirm-reset' : null;
@@ -62,6 +66,16 @@ export function AppShell() {
     try { localStorage.setItem('fieldnotes-theme', theme); } catch { /* Browser storage may be unavailable. */ }
   }, [theme]);
 
+  useLayoutEffect(() => {
+    if (!signedIn) { setUnreadCount(0); setReviewCount(0); return; }
+    let active = true;
+    const refreshNotifications = () => { notificationsApi.list().then(page => { if (active) setUnreadCount(page.unread_count); }).catch(() => undefined); };
+    refreshNotifications();
+    window.addEventListener('fieldnotes:notifications-changed', refreshNotifications);
+    if (account?.roles.includes('moderator') || account?.roles.includes('admin')) moderationApi.cases('open').then(page => { if (active) setReviewCount(page.count); }).catch(() => undefined);
+    return () => { active = false; window.removeEventListener('fieldnotes:notifications-changed', refreshNotifications); };
+  }, [signedIn, account?.id, location.pathname]);
+
   return (
     <div className="app-shell">
       <header className="masthead">
@@ -73,8 +87,8 @@ export function AppShell() {
             <svg className="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.8A8.8 8.8 0 0 1 8.2 3.8 8.9 8.9 0 1 0 20.2 15.8Z" /></svg>
             <svg className="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
           </button>
-          <NavLink className="top-notifications" to={routes.notifications} aria-label="Notifications, 4 new"><Icon name="bell" /><i aria-hidden="true" /></NavLink>
-          <button className="avatar" type="button" aria-label="Open account" onClick={() => setAccountOpen(true)}>AR</button>
+          <NavLink className="top-notifications" to={routes.notifications} aria-label={`Notifications, ${unreadCount} new`}><Icon name="bell" />{unreadCount > 0 && <i aria-hidden="true" />}</NavLink>
+          <button className="avatar" type="button" aria-label="Open account" onClick={() => setAccountOpen(true)}>{account?.email.slice(0, 2).toUpperCase() ?? 'AR'}</button>
         </div>
       </header>
       <div className="workspace">
@@ -82,10 +96,10 @@ export function AppShell() {
           <div className="sidebar-caption">YOUR DESK</div>
           <nav className="main-nav">
             {navigation.map(({ to, label, icon }) => (
-              <NavLink key={to} to={to} end={to === routes.explore} data-view={to === routes.profile ? 'user-profile' : to.slice(1) || 'explore'} className={({ isActive }) => `nav-item${isActive ? ' is-active' : ''}${to === routes.moderation ? ' review-link' : ''}`} aria-label={label}><Icon name={icon} /><span>{label}</span>{to === routes.notifications && <em>4</em>}{to === routes.moderation && <em>{reports.length}</em>}</NavLink>
+              <NavLink key={to} to={to} end={to === routes.explore} data-view={to === routes.profile ? 'user-profile' : to.slice(1) || 'explore'} className={({ isActive }) => `nav-item${isActive ? ' is-active' : ''}${to === routes.moderation ? ' review-link' : ''}`} aria-label={label}><Icon name={icon} /><span>{label}</span>{to === routes.notifications && unreadCount > 0 && <em>{unreadCount}</em>}{to === routes.moderation && reviewCount > 0 && <em>{reviewCount}</em>}</NavLink>
             ))}
           </nav>
-          <div className="sidebar-bottom"><p>LOCAL UI CONCEPT<br />Saved in this browser</p></div>
+          <div className="sidebar-bottom"><p>FIELDNOTES<br />STUDY LIBRARY</p></div>
         </aside>
         <div className="paper-stage"><div className="paper-window"><div className="window-bar"><span><span aria-hidden="true">✳</span> STUDY LIBRARY</span><span>MIT / CS</span></div><main id="mainContent" className={isExplore ? 'search-only' : undefined} tabIndex={-1}><Outlet /></main></div></div>
       </div>
