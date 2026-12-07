@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'profiles',
     'notes',
     'discussions',
+    'moderation',
 ]
 
 MIDDLEWARE = [
