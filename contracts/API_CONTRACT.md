@@ -26,15 +26,15 @@ This document defines the shared contract for the modular DRF backend and React 
 | `413` | Request or upload exceeds its endpoint limit. |
 | `415` | JSON endpoint received an unsupported media type. This is a target DRF rule; only accounts enforces it today. |
 
-Authentication uses `Authorization: Bearer <access_token>`. An access token lasts 15 minutes. Login and refresh return `{ access_token, refresh_token, token_type: "Bearer", expires_in }`, where `expires_in` is seconds. Refresh tokens rotate on every refresh and last 30 days. Logout revokes the supplied refresh token. The client must replace both tokens together after refresh and retry a failed request at most once. Public reads may omit the header; an invalid supplied header is a `401`. Account registration requires email verification before login. Authenticated mutations require an active, verified account. Academic writes require the `admin` role.
+Authentication uses `Authorization: Bearer <access_token>`. An access token lasts 15 minutes. Login and refresh return `{ access_token, refresh_token, token_type: "Bearer", expires_in }`, where `expires_in` is seconds. Refresh tokens rotate on every refresh and last 30 days. Logout revokes the supplied refresh token. The client must replace both tokens together after refresh and retry a failed request at most once. Public reads may omit the header; an invalid supplied header is a `401`. Account registration creates an active account and profile immediately. Authenticated mutations require an active account. Academic writes require the `admin` role.
 
-The frontend will keep tokens in one authentication module rather than feature components. Storage and cross-tab session behavior will be chosen when that module is implemented; this contract does not imply that browser `localStorage` is safe for tokens.
+The frontend keeps tokens in its authentication module in memory. Reloading the page signs the user out.
 
 ## Existing endpoint groups
 
 | Module | Base path | Reads | Mutations |
 | --- | --- | --- | --- |
-| Accounts | `/api/v1/auth/` | `GET me/` | Registration, verification, login, refresh, logout, password reset. |
+| Accounts | `/api/v1/auth/` | `GET me/` | Registration, login, refresh, and logout. |
 | Academics | `/api/v1/academics/` | Five public collections and details. | Admin `POST` collection and `PATCH` detail. |
 | Profiles | `/api/v1/profiles/` | Own/public profile and access-checked avatar. | Owner profile `PATCH`, avatar `POST`/`DELETE`. |
 | Notes | `/api/v1/notes/` | Explore, detail, PDF, comments, own notes, saved notes. | Drafts, metadata, PDF, resources, publish/archive, likes, saves, comments. |

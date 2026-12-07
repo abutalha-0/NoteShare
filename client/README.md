@@ -1,6 +1,6 @@
 # Fieldnotes React client
 
-The modular React client uses the existing `Frontend/` design as its visual reference. Its notes, discussions, saved list, notifications, profile, moderation queue, and share/report dialogs call the DRF API. An account dialog handles sign-in, registration, email verification, and password reset in the same style.
+The modular React client uses the existing `Frontend/` design as its visual reference. Its notes, discussions, saved list, notifications, profile, moderation queue, and share/report dialogs call the DRF API. An account dialog handles sign-in and registration in the same style.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Vite serves `http://localhost:5173` and proxies `/api/v1/` to Django at the `API_PROXY_TARGET` value in `client/.env` (`http://127.0.0.1:8000` by default). The example Django environment sets `AUTH_FRONTEND_URL` to Vite so verification and reset emails link back to the React dialog. Local debug email is printed in the Django console.
+Vite serves `http://localhost:5173` and proxies `/api/v1/` to Django at the `API_PROXY_TARGET` value in `client/.env` (`http://127.0.0.1:8000` by default). Registration creates an active account and profile, then signs the user in.
 
 The app shows real empty states until academic records, users, notes, and discussions exist in the database. Publishing a note creates a draft, uploads a PDF, then publishes it. An upload or publish error leaves the draft in the account; retry from the open form. Tokens remain in memory, so a page reload signs the user out.
 

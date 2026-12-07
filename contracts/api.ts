@@ -16,6 +16,7 @@ export interface TokenPair {
   expires_in: number;
 }
 export interface CredentialsInput { email: string; password: string }
+export interface RegistrationInput extends CredentialsInput { display_name: string }
 
 export interface AcademicRef { id: UUID; code: string; name: string }
 export interface University extends AcademicRef { is_active: boolean }

@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLayoutEffect, useState } from 'react';
 
 import { routes } from './routes';
@@ -49,10 +49,8 @@ export function AppShell() {
   const [reviewCount, setReviewCount] = useState(0);
   const [affiliation, setAffiliation] = useState<{ university: string; department: string; initials: string } | null>(null);
   const location = useLocation();
-  const navigate = useNavigate();
-  const authLinkMode = location.pathname === '/verify-email' ? 'verify' : location.pathname === '/reset-password' ? 'confirm-reset' : null;
-  const isExplore = location.pathname === routes.explore || location.pathname.startsWith('/notes/') || authLinkMode !== null;
-  const closeAccount = () => { setAccountOpen(false); if (authLinkMode) navigate(routes.explore, { replace: true }); };
+  const isExplore = location.pathname === routes.explore || location.pathname.startsWith('/notes/');
+  const closeAccount = () => setAccountOpen(false);
 
   useLayoutEffect(() => {
     document.body.classList.toggle('explore-only', isExplore);
@@ -122,7 +120,7 @@ export function AppShell() {
         </aside>
         <div className="paper-stage"><div className="paper-window"><div className="window-bar"><span><span aria-hidden="true">✳</span> STUDY LIBRARY</span><span>{affiliation ? `${affiliation.university} / ${affiliation.department}` : 'FIELDNOTES'}</span></div><main id="mainContent" className={isExplore ? 'search-only' : undefined} tabIndex={-1}><Outlet /></main></div></div>
       </div>
-      {(accountOpen || authLinkMode) && <AuthDialog initialMode={authLinkMode ?? 'login'} initialToken={new URLSearchParams(location.search).get('token') ?? ''} onLinkComplete={() => setAccountOpen(true)} onClose={closeAccount} />}
+      {accountOpen && <AuthDialog onClose={closeAccount} />}
     </div>
   );
 }

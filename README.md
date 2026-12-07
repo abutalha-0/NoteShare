@@ -14,7 +14,7 @@ python3 -m venv .venv
 cp .env.example .env
 ```
 
-If `.env` already exists, keep it instead of copying the template over it. Edit `.env` and replace `DJANGO_SECRET_KEY` with a long random value. For local development, `DB_ENGINE=sqlite` creates `db.sqlite3` when migrations run. The console email backend prints account verification and password reset links in the Django terminal; no mail server is needed. Keep `.env` private.
+If `.env` already exists, keep it instead of copying the template over it. Edit `.env` and replace `DJANGO_SECRET_KEY` with a long random value. For local development, `DB_ENGINE=sqlite` creates `db.sqlite3` when migrations run. Keep `.env` private.
 
 ```bash
 .venv/bin/python manage.py check
@@ -31,9 +31,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://localhost:5173`. The frontend sends `/api/v1/` requests through Vite to Django. If Django runs on another address, change `API_PROXY_TARGET` in `client/.env` and restart Vite. If Vite runs on another address, update `AUTH_FRONTEND_URL` in the root `.env` so email links open the correct frontend URL. Run both servers at the same time.
+Open `http://localhost:5173`. The frontend sends `/api/v1/` requests through Vite to Django. If Django runs on another address, change `API_PROXY_TARGET` in `client/.env` and restart Vite. Run both servers at the same time.
 
-To use the app, create an account in React. Follow the verification link printed in the Django terminal, then sign in. The initial directory and notes are empty. Academic records can be created through the [academic API](./academics/API.md) using an administrator account created with `.venv/bin/python manage.py createsuperuser`; the academic API requires its Bearer token. The Django admin site does not manage those records.
+To use the app, create an account in React with a name, email, and password. Sign-up creates the profile and signs in immediately. The initial directory and notes are empty. Academic records can be created through the [academic API](./academics/API.md) using an administrator account created with `.venv/bin/python manage.py createsuperuser`; the academic API requires its Bearer token. The Django admin site does not manage those records.
 
 ## Optional MySQL setup
 
@@ -56,4 +56,4 @@ cd client && pnpm build && pnpm test
 
 The backend modules are `accounts/`, `academics/`, `profiles/`, `notes/`, `discussions/`, `moderation/`, and `notifications/`. Shared Django configuration is in `config/`; the API contract and TypeScript wire types are in `contracts/`. The React entry point is `client/src/main.tsx`, routes are in `client/src/app/`, and feature screens are in `client/src/features/`. Each API app has an `API.md` file. The proposed MySQL data model is in [schema/fieldnotes.dbml](./schema/fieldnotes.dbml).
 
-Local uploaded avatars and PDFs are stored in the ignored `media/` directory. Deployment needs durable private file storage, a production secret and signing key, and an SMTP email backend.
+Local uploaded avatars and PDFs are stored in the ignored `media/` directory.

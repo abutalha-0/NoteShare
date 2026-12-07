@@ -1,6 +1,6 @@
 # Profiles API
 
-Base path: `/api/v1/profiles/`. Profile responses use JSON and `Cache-Control: no-store`. The accounts app creates an empty profile for each new user; a migration fills in profiles for accounts that existed before this app was added.
+Base path: `/api/v1/profiles/`. Profile responses use JSON and `Cache-Control: no-store`. Registration creates a profile with the submitted name; accounts created through other paths get an empty profile shell. A migration fills in profiles for accounts that existed before this app was added.
 
 | Endpoint | Access | Purpose |
 | --- | --- | --- |

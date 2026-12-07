@@ -11,8 +11,8 @@ class CredentialsSerializer(EmailSerializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
 
-class TokenSerializer(serializers.Serializer):
-    token = serializers.CharField(trim_whitespace=False)
+class RegisterSerializer(CredentialsSerializer):
+    display_name = serializers.CharField(max_length=80)
 
 
 class RefreshTokenSerializer(serializers.Serializer):
@@ -21,10 +21,6 @@ class RefreshTokenSerializer(serializers.Serializer):
 
 class OptionalRefreshTokenSerializer(serializers.Serializer):
     refresh_token = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
-
-
-class PasswordResetSerializer(TokenSerializer):
-    password = serializers.CharField(write_only=True, trim_whitespace=False)
 
 
 class AccountSerializer(serializers.Serializer):

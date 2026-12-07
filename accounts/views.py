@@ -24,23 +24,9 @@ class AccountAPIView(FieldnotesAPIView):
 
 class RegisterView(AccountAPIView):
     def post(self, request):
-        data = request_data(request, serializers.CredentialsSerializer)
-        user = services.register(data['email'], data['password'])
+        data = request_data(request, serializers.RegisterSerializer)
+        user = services.register(data['email'], data['password'], data['display_name'])
         return Response(serializers.AccountSerializer(user).data, status=201)
-
-
-class VerifyEmailView(AccountAPIView):
-    def post(self, request):
-        data = request_data(request, serializers.TokenSerializer)
-        user = services.verify_email(data['token'])
-        return Response(serializers.AccountSerializer(user).data)
-
-
-class ResendVerificationView(AccountAPIView):
-    def post(self, request):
-        data = request_data(request, serializers.EmailSerializer)
-        services.resend_verification(data['email'])
-        return Response({'message': 'If the account is pending verification, an email has been sent.'})
 
 
 class LoginView(AccountAPIView):
@@ -60,20 +46,6 @@ class LogoutView(AccountAPIView):
         data = request_data(request, serializers.OptionalRefreshTokenSerializer)
         services.revoke_refresh_token(data.get('refresh_token'))
         return Response({'message': 'Session revoked.'})
-
-
-class RequestPasswordResetView(AccountAPIView):
-    def post(self, request):
-        data = request_data(request, serializers.EmailSerializer)
-        services.request_password_reset(data['email'])
-        return Response({'message': 'If the account exists, a reset email has been sent.'})
-
-
-class ConfirmPasswordResetView(AccountAPIView):
-    def post(self, request):
-        data = request_data(request, serializers.PasswordResetSerializer)
-        services.confirm_password_reset(data['token'], data['password'])
-        return Response({'message': 'Password updated.'})
 
 
 class MeView(AccountAPIView):

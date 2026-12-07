@@ -1,29 +1,22 @@
-"""Authentication operations. Raw action and refresh tokens never enter the database."""
+"""Authentication operations. Raw refresh tokens never enter the database."""
 
 import hashlib
 import secrets
 import uuid
 from datetime import timedelta
-from urllib.parse import urlencode
-
 import jwt
 from django.conf import settings
-from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.hashers import check_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.core.validators import validate_email
 
-from .models import AccountRole, AccountStatus, AuthActionToken, AuthSession, PasswordCredential, TokenPurpose, User, UserRole
+from .models import AccountRole, AccountStatus, AuthSession, PasswordCredential, User, UserRole
 
 ACCESS_LIFETIME = timedelta(minutes=15)
 REFRESH_LIFETIME = timedelta(days=30)
-ACTION_LIFETIMES = {
-    TokenPurpose.VERIFY_EMAIL: timedelta(hours=24),
-    TokenPurpose.RESET_PASSWORD: timedelta(hours=1),
-}
 
 
 class AuthError(Exception):
@@ -62,94 +55,23 @@ def new_raw_token():
     return secrets.token_urlsafe(48)
 
 
-def send_action_email(user, purpose, raw_token):
-    if purpose == TokenPurpose.VERIFY_EMAIL:
-        subject, path, api_path = 'Verify your email address', '/verify-email', '/api/v1/auth/verify-email/'
-    else:
-        subject, path, api_path = 'Reset your password', '/reset-password', '/api/v1/auth/password-reset/confirm/'
-    if settings.AUTH_FRONTEND_URL:
-        message = 'Use this link to continue: ' + settings.AUTH_FRONTEND_URL.rstrip('/') + path + '?' + urlencode({'token': raw_token})
-    else:
-        message = f'Submit this token to {api_path}: {raw_token}'
-    send_mail(subject, message + '\n', settings.DEFAULT_FROM_EMAIL, [user.email])
-
-
-def issue_action_token(user, purpose):
-    """Caller must hold a row lock on user in the surrounding transaction."""
-    now = timezone.now()
-    AuthActionToken.objects.filter(user=user, purpose=purpose, consumed_at__isnull=True).update(consumed_at=now)
-    raw_token = new_raw_token()
-    AuthActionToken.objects.create(
-        user=user, purpose=purpose, token_hash=token_hash(raw_token),
-        created_at=now, expires_at=now + ACTION_LIFETIMES[purpose],
-    )
-    transaction.on_commit(lambda: send_action_email(user, purpose, raw_token))
-
-
-def register(email, password):
+def register(email, password, display_name):
     email = normalize_email(email)
     validate_new_password(password, email)
+    from profiles.services import ProfileError, update_profile
+
     try:
         with transaction.atomic():
-            user = User.objects.create_user(email=email, password=password)
+            user = User.objects.create_user(
+                email=email, password=password,
+                status=AccountStatus.ACTIVE, email_verified_at=timezone.now(),
+            )
             UserRole.objects.create(user=user, role=AccountRole.STUDENT)
-            issue_action_token(user, TokenPurpose.VERIFY_EMAIL)
+            update_profile(user, {'display_name': display_name})
+    except ProfileError as exc:
+        raise AuthError(str(exc), exc.status) from exc
     except IntegrityError as exc:
         raise AuthError('An account with this email already exists.', 409) from exc
-    return user
-
-
-def resend_verification(email):
-    email = normalize_email(email)
-    with transaction.atomic():
-        user = User.objects.select_for_update().filter(email=email, status=AccountStatus.PENDING_VERIFICATION).first()
-        if user:
-            issue_action_token(user, TokenPurpose.VERIFY_EMAIL)
-
-
-def consume_action_token(raw_token, purpose):
-    if not isinstance(raw_token, str) or not raw_token:
-        raise AuthError('Invalid or expired token.')
-    candidate = AuthActionToken.objects.filter(token_hash=token_hash(raw_token), purpose=purpose).only('id', 'user_id').first()
-    if not candidate:
-        raise AuthError('Invalid or expired token.')
-    user = User.objects.select_for_update().filter(id=candidate.user_id).first()
-    token = AuthActionToken.objects.select_for_update().filter(id=candidate.id).first()
-    if not user or not token or token.consumed_at or token.expires_at <= timezone.now():
-        raise AuthError('Invalid or expired token.')
-    token.consumed_at = timezone.now()
-    token.save(update_fields=['consumed_at'])
-    return user
-
-
-def verify_email(raw_token):
-    with transaction.atomic():
-        user = consume_action_token(raw_token, TokenPurpose.VERIFY_EMAIL)
-        if not user.email_verified_at:
-            user.email_verified_at = timezone.now()
-            if user.status == AccountStatus.PENDING_VERIFICATION:
-                user.status = AccountStatus.ACTIVE
-            user.save(update_fields=['email_verified_at', 'status', 'updated_at'])
-    return user
-
-
-def request_password_reset(email):
-    email = normalize_email(email)
-    with transaction.atomic():
-        user = User.objects.select_for_update().filter(email=email).first()
-        if user and user.status != AccountStatus.SUSPENDED:
-            issue_action_token(user, TokenPurpose.RESET_PASSWORD)
-
-
-def confirm_password_reset(raw_token, new_password):
-    with transaction.atomic():
-        user = consume_action_token(raw_token, TokenPurpose.RESET_PASSWORD)
-        validate_new_password(new_password, user.email)
-        credential = PasswordCredential.objects.select_for_update().get(user=user)
-        credential.password_hash = make_password(new_password)
-        credential.password_changed_at = timezone.now()
-        credential.save(update_fields=['password_hash', 'password_changed_at'])
-        AuthSession.objects.filter(user=user, revoked_at__isnull=True).update(revoked_at=timezone.now())
     return user
 
 
@@ -175,7 +97,7 @@ def login(email, password):
     if not credential or not isinstance(password, str) or not check_password(password, credential.password_hash):
         raise AuthError('Invalid email or password.', 401)
     if user.status != AccountStatus.ACTIVE or not user.email_verified_at:
-        raise AuthError('Account is not active or email is unverified.', 403)
+        raise AuthError('Account is not active.', 403)
     return create_session(user)
 
 

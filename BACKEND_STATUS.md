@@ -4,7 +4,7 @@ Updated 2026-12-07 for Task 5. This records the implemented API scope, not deplo
 
 | Module | Implemented and verified through the SQLite test suite |
 | --- | --- |
-| Accounts | Registration, verification, login, refresh rotation, logout, password reset, active-account checks, roles, and JSON error handling. Refresh also requires a verified email timestamp. |
+| Accounts | Active registration with a named profile, login, refresh rotation, logout, active-account checks, roles, and JSON error handling. |
 | Academics | Public active-only directory, filters and pagination, administrator create/update, parent-activity rules, and visibility of inactive records to administrators. |
 | Profiles | Owner/public reads, privacy controls, affiliations, interests, avatar validation and access-checked download, replacement and removal. |
 | Notes | Drafts, metadata, resources, PDF validation and download, publish/archive, explore, likes, saves, comments, and visibility rules. A moderated draft cannot change or remove its PDF. |
