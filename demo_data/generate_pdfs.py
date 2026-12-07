@@ -9,7 +9,7 @@ from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether
 
-from .content import PEOPLE
+from .content import EXTRA_NOTES, PEOPLE
 
 
 INK = colors.HexColor('#172c39')
@@ -22,8 +22,7 @@ def clean(value):
     return escape(value.replace('’', "'").replace('–', '-'))
 
 
-def make_pdf(person):
-    note = person['note']
+def make_pdf(person, note):
     path = PDF_DIR / note['pdf']
     doc = SimpleDocTemplate(
         str(path), pagesize=(210 * mm, 297 * mm),
@@ -62,8 +61,9 @@ def make_pdf(person):
 
 def main():
     PDF_DIR.mkdir(parents=True, exist_ok=True)
-    for person in PEOPLE.values():
-        print(make_pdf(person))
+    for email, person in PEOPLE.items():
+        for note in (person['note'], *EXTRA_NOTES[email]):
+            print(make_pdf(person, note))
 
 
 if __name__ == '__main__':

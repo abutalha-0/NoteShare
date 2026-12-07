@@ -265,9 +265,11 @@ class DemoContentSeedTests(TestCase):
 
         with tempfile.TemporaryDirectory() as temp_dir, override_settings(MEDIA_ROOT=temp_dir):
             call_command('seed_demo_content', stdout=StringIO())
-            self.assertEqual(Note.objects.filter(status=NoteStatus.PUBLISHED).count(), 4)
-            self.assertEqual(NotePdfAsset.objects.count(), 4)
+            self.assertEqual(Note.objects.filter(status=NoteStatus.PUBLISHED).count(), 16)
+            self.assertEqual(NotePdfAsset.objects.count(), 16)
             self.assertTrue(all(default_storage.exists(asset.storage_key) for asset in NotePdfAsset.objects.all()))
+            for email in PEOPLE:
+                self.assertEqual(Note.objects.filter(publisher__email=email).count(), 4)
             self.assertEqual(DiscussionTopic.objects.count(), 4)
             self.assertEqual(DiscussionReply.objects.count(), 8)
             self.assertEqual(NoteComment.objects.count(), 4)

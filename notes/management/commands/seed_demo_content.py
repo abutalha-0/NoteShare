@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from accounts.models import AccountStatus, User
 from academics.models import AcademicDepartment, Course, University
-from demo_data.content import COMMENTS, LIKES, PEOPLE, REPLIES, SAVES
+from demo_data.content import COMMENTS, EXTRA_NOTES, LIKES, PEOPLE, REPLIES, SAVES
 from discussions.models import DiscussionReply, DiscussionTopic
 from notes.comments import create_comment
 from notes.models import Note, NoteComment, NotePdfAsset, NoteStatus
@@ -33,9 +33,10 @@ class Command(BaseCommand):
                 raise CommandError(f'Demo account is missing, inactive, or does not match: {person["name"]}.')
             users[email] = user
 
-        for person in PEOPLE.values():
-            if not (PDF_DIR / person['note']['pdf']).is_file():
-                raise CommandError(f'Missing demo PDF: {person["note"]["pdf"]}.')
+        for email, person in PEOPLE.items():
+            for note_data in (person['note'], *EXTRA_NOTES[email]):
+                if not (PDF_DIR / note_data['pdf']).is_file():
+                    raise CommandError(f'Missing demo PDF: {note_data["pdf"]}.')
 
         created_files = []
         counts = {'profiles': 0, 'notes': 0, 'discussions': 0, 'replies': 0, 'comments': 0, 'likes': 0, 'saves': 0}
@@ -66,34 +67,35 @@ class Command(BaseCommand):
                 topics = {}
                 for email, person in PEOPLE.items():
                     user = users[email]
-                    note_data = person['note']
-                    course = Course.objects.select_related('department', 'subject').get(
-                        department__university__code=person['university'],
-                        department__code=person['department'], code=note_data['course'], is_active=True,
-                    )
-                    existing = Note.objects.filter(publisher=user, title=note_data['title']).first()
-                    if existing is not None:
-                        if (existing.status != NoteStatus.PUBLISHED or existing.deleted_at is not None
-                                or not NotePdfAsset.objects.filter(note=existing).exists()):
-                            raise CommandError(f'A note with this demo title already exists but is incomplete: {note_data["title"]}.')
-                        note = existing
-                    else:
-                        note = create_note(user, {
-                            'department_id': str(course.department_id), 'subject_id': str(course.subject_id),
-                            'course_id': str(course.id), 'kind': note_data['kind'],
-                            'title': note_data['title'], 'short_description': note_data['short_description'],
-                            'detail_description': note_data['detail_description'],
-                        })
-                        pdf_path = PDF_DIR / note_data['pdf']
-                        upload = SimpleUploadedFile(pdf_path.name, pdf_path.read_bytes(), content_type='application/pdf')
-                        asset = upload_pdf(user, note.id, upload)
-                        created_files.append(asset.storage_key)
-                        # Keep the excluded account untouched: ordinary publication can notify department peers.
-                        note.status = NoteStatus.PUBLISHED
-                        note.published_at = timezone.now()
-                        note.save(update_fields=['status', 'published_at', 'updated_at'])
-                        counts['notes'] += 1
-                    notes[email] = note
+                    for index, note_data in enumerate((person['note'], *EXTRA_NOTES[email])):
+                        course = Course.objects.select_related('department', 'subject').get(
+                            department__university__code=person['university'],
+                            department__code=person['department'], code=note_data['course'], is_active=True,
+                        )
+                        existing = Note.objects.filter(publisher=user, title=note_data['title']).first()
+                        if existing is not None:
+                            if (existing.status != NoteStatus.PUBLISHED or existing.deleted_at is not None
+                                    or not NotePdfAsset.objects.filter(note=existing).exists()):
+                                raise CommandError(f'A note with this demo title already exists but is incomplete: {note_data["title"]}.')
+                            note = existing
+                        else:
+                            note = create_note(user, {
+                                'department_id': str(course.department_id), 'subject_id': str(course.subject_id),
+                                'course_id': str(course.id), 'kind': note_data['kind'],
+                                'title': note_data['title'], 'short_description': note_data['short_description'],
+                                'detail_description': note_data['detail_description'],
+                            })
+                            pdf_path = PDF_DIR / note_data['pdf']
+                            upload = SimpleUploadedFile(pdf_path.name, pdf_path.read_bytes(), content_type='application/pdf')
+                            asset = upload_pdf(user, note.id, upload)
+                            created_files.append(asset.storage_key)
+                            # Keep the excluded account untouched: publication can notify department peers.
+                            note.status = NoteStatus.PUBLISHED
+                            note.published_at = timezone.now()
+                            note.save(update_fields=['status', 'published_at', 'updated_at'])
+                            counts['notes'] += 1
+                        if index == 0:
+                            notes[email] = note
 
                     title, description = person['discussion']
                     topic, added = DiscussionTopic.objects.get_or_create(

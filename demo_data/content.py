@@ -107,6 +107,123 @@ PEOPLE = {
     },
 }
 
+
+def extra_note(course, kind, title, summary, filename, sections, practice):
+    return {
+        'course': course, 'kind': kind, 'title': title,
+        'short_description': summary,
+        'detail_description': 'Demo study note with a short worked example and practice prompt.',
+        'pdf': filename, 'sections': sections, 'practice': practice,
+    }
+
+
+EXTRA_NOTES = {
+    'rafirch007@gmail.com': (
+        extra_note('CSE121', 'lecture_notes', 'Object Oriented Programming: classes and objects',
+                   'A CSE 121 introduction to classes, constructors and encapsulation.',
+                   'rafi-oop-classes.pdf', (
+                       ('Model a class', ('A class groups related data and methods.',
+                                          'An object is one instance with its own state.')),
+                       ('Construction and access', ('A constructor initializes a valid object.',
+                                                    'Keep internal state private and expose useful operations.')),
+                   ), 'Model a BankAccount class with deposit and balance methods. What must never become negative?'),
+        extra_note('CSE231', 'study_guide', 'Data Structures: stacks and queues',
+                   'Core operations and use cases for the two linear structures in CSE 231.',
+                   'rafi-stacks-queues.pdf', (
+                       ('Stack', ('Last in, first out: push adds and pop removes the top item.',
+                                  'Use a stack for undo history or nested expression checks.')),
+                       ('Queue', ('First in, first out: enqueue adds and dequeue removes the front item.',
+                                  'Use a queue when work must be handled in arrival order.')),
+                   ), 'Trace the contents after push A, push B, pop, push C; repeat using a queue.'),
+        extra_note('CSE111', 'problem_set', 'Structured Programming: tracing array functions',
+                   'Practice tracing array indexes, loops and return values in CSE 111.',
+                   'rafi-array-tracing.pdf', (
+                       ('Trace safely', ('Write the index and current value for every loop iteration.',
+                                        'Check the condition before the first and after the last iteration.')),
+                       ('Test boundaries', ('Try an array with one element before larger cases.',
+                                            'Do not access index n in an array of length n.')),
+                   ), 'Trace a function that sums [3, 1, 4]. List index, value and running total at each step.'),
+    ),
+    'sheikhdristyahmed@gmail.com': (
+        extra_note('STAT-H-102', 'study_guide', 'Probability: events and conditional probability',
+                   'A concise STAT-H-102 guide to event rules and conditional probability.',
+                   'dristy-probability.pdf', (
+                       ('Event rules', ('For disjoint events A and B, P(A or B) = P(A) + P(B).',
+                                        'In general, subtract P(A and B) to avoid double counting.')),
+                       ('Conditioning', ('P(A given B) = P(A and B) / P(B) when P(B) > 0.',
+                                         'Conditioning changes the sample space to outcomes in B.')),
+                   ), 'A bag has 3 red and 2 blue balls. Without replacement, find P(second red given first red).'),
+        extra_note('STAT-H-105', 'lecture_notes', 'Calculus: derivatives and turning points',
+                   'Derivative rules and a small turning-point example for STAT-H-105.',
+                   'dristy-calculus.pdf', (
+                       ('Differentiate', ('The derivative of x^n is n x^(n-1).',
+                                          'Differentiate each term of a sum separately.')),
+                       ('Turning points', ('Solve f\'(x) = 0 for stationary points.',
+                                           'Check the sign of f\' around each point to classify it.')),
+                   ), 'For f(x) = x^2 - 4x + 1, find its stationary point and classify it.'),
+        extra_note('STAT-H-106', 'problem_set', 'Linear Algebra: matrices and systems',
+                   'Matrix multiplication and two-equation systems for STAT-H-106.',
+                   'dristy-linear-algebra.pdf', (
+                       ('Matrices', ('An m by n matrix can multiply an n by p matrix.',
+                                     'Each output entry is a row-column dot product.')),
+                       ('Linear systems', ('Write the equations as A x = b.',
+                                           'Use elimination to solve while preserving equivalent equations.')),
+                   ), 'Solve x + y = 5 and 2x - y = 1 by elimination; verify the answer.'),
+    ),
+    'protiva@gmail.com': (
+        extra_note('EEE103', 'lecture_notes', 'Electrical Circuits II: capacitors and transients',
+                   'Capacitor behaviour and first-order RC timing for EEE 103.',
+                   'protiva-rc-transients.pdf', (
+                       ('Capacitors', ('A capacitor stores energy in an electric field.',
+                                       'Its voltage cannot jump instantaneously in an ideal circuit.')),
+                       ('RC response', ('The time constant of a simple RC circuit is tau = R x C.',
+                                        'After one time constant, a charging capacitor reaches about 63 percent of its final voltage.')),
+                   ), 'Find tau for R = 10 kohm and C = 100 microfarads. What does tau describe?'),
+        extra_note('EEE301', 'study_guide', 'Signals and Systems: convolution basics',
+                   'A short EEE 301 guide to linear systems, impulse response and convolution.',
+                   'protiva-signals-systems.pdf', (
+                       ('System properties', ('A linear system obeys superposition.',
+                                              'A time-invariant system behaves the same after an input shift.')),
+                       ('Convolution', ('The impulse response describes an LTI system.',
+                                        'Output is the convolution of input with impulse response.')),
+                   ), 'For a two-tap moving average, explain how the current and previous samples form one output sample.'),
+        extra_note('EEE371', 'exam_prep', 'Power System II: voltage regulation',
+                   'An EEE 371 revision sheet on voltage regulation and power losses.',
+                   'protiva-power-systems.pdf', (
+                       ('Voltage regulation', ('Compare receiving-end voltage at no load and full load.',
+                                               'Large voltage changes can affect connected equipment.')),
+                       ('Losses', ('Resistive line loss grows with I^2 R.',
+                                   'Reducing current for a given power can reduce resistive losses.')),
+                   ), 'If line current doubles while resistance stays fixed, by what factor does I^2 R loss change?'),
+    ),
+    'amitsarkar.dev.bd@gmail.com': (
+        extra_note('CSE2101', 'study_guide', 'Algorithms: binary search and complexity',
+                   'A CSE 2101 revision sheet on sorted input, search invariants and O(log n).',
+                   'amit-binary-search.pdf', (
+                       ('Binary search', ('The input must be sorted under the same comparison rule.',
+                                          'Compare the middle element and discard one half of the range.')),
+                       ('Complexity', ('The remaining search range halves after each comparison.',
+                                       'That gives logarithmic time and constant extra space in an iterative form.')),
+                   ), 'Trace binary search for 7 in [1, 3, 5, 7, 9, 11]. Record low, mid and high.'),
+        extra_note('CSE3101', 'lecture_notes', 'Software Engineering: requirements and tests',
+                   'Turning user needs into testable requirements for CSE 3101.',
+                   'amit-requirements-testing.pdf', (
+                       ('Requirements', ('Describe observable behaviour in plain language.',
+                                         'Specify inputs, outputs and important failure cases.')),
+                       ('Tests', ('A test should show a useful contract or catch a realistic failure.',
+                                  'Cover both the normal path and key edge cases.')),
+                   ), 'Write one testable requirement for uploading a PDF, then list two failure cases.'),
+        extra_note('CSE3201', 'exam_prep', 'Computer Network: TCP and HTTP essentials',
+                   'A compact CSE 3201 summary of reliable transport and web requests.',
+                   'amit-tcp-http.pdf', (
+                       ('TCP', ('TCP provides ordered, reliable byte-stream delivery.',
+                                'Sequence numbers and acknowledgements help detect lost data.')),
+                       ('HTTP', ('A client sends a request and receives a response with a status code.',
+                                 'HTTP semantics sit above the transport connection.')),
+                   ), 'Explain what a browser can do after receiving an HTTP 404 response.'),
+    ),
+}
+
 # Each entry uses only the four demo accounts. The first email is the actor.
 REPLIES = (
     ('amitsarkar.dev.bd@gmail.com', 'rafirch007@gmail.com', 'I write the loop variables in a small table and update one row per iteration.'),
