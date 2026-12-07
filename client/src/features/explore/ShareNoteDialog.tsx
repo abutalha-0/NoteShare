@@ -20,7 +20,12 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
   const [directoryLoading, setDirectoryLoading] = useState(true);
   const [coursesLoading, setCoursesLoading] = useState(false);
   const [pdfName, setPdfName] = useState('');
+  const [savedPdf, setSavedPdf] = useState(false);
+  const [title, setTitle] = useState('');
+  const [summary, setSummary] = useState('');
+  const [kind, setKind] = useState<NoteKind>('lecture_notes');
   const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
   const [progress, setProgress] = useState('');
   const [draftId, setDraftId] = useState<string | null>(null);
 
@@ -31,11 +36,30 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
       academicsApi.departments(),
       academicsApi.subjects(),
       profilesApi.me().catch(() => null),
-    ]).then(([universityPage, departmentPage, subjectPage, profile]) => {
+      notesApi.mine(),
+    ]).then(async ([universityPage, departmentPage, subjectPage, profile, ownNotes]) => {
       if (!active) return;
       setUniversities(universityPage.results);
       setDepartments(departmentPage.results);
       setSubjects(subjectPage.results);
+      const existingDraft = ownNotes.results.find(item => item.status === 'draft');
+      if (existingDraft) {
+        const draft = await notesApi.detail(existingDraft.id);
+        if (!active) return;
+        if (draft.owner?.status === 'draft' && !draft.owner.moderation_hidden) {
+          setDraftId(draft.id);
+          setUniversity(draft.university.id);
+          setDepartment(draft.department.id);
+          setCourse(draft.course?.id ?? '');
+          setSubject(draft.subject.id);
+          setTitle(draft.title);
+          setSummary(draft.short_description);
+          setKind(draft.kind ?? 'lecture_notes');
+          setSavedPdf(Boolean(draft.pdf));
+          setPdfName(draft.pdf?.filename ?? '');
+          return;
+        }
+      }
       const preferredDepartment = departmentPage.results.find(item => item.id === profile?.department?.id);
       if (preferredDepartment && universityPage.results.some(item => item.id === preferredDepartment.university.id)) {
         setUniversity(preferredDepartment.university.id);
@@ -44,7 +68,10 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
         setUniversity(profile.university.id);
       }
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : 'Unable to load academic options.');
+      if (active) {
+        setLoadFailed(true);
+        setError(cause instanceof Error ? cause.message : 'Unable to load note options.');
+      }
     }).finally(() => { if (active) setDirectoryLoading(false); });
     return () => { active = false; };
   }, []);
@@ -69,26 +96,30 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
     if (progress) return;
     const data = new FormData(event.currentTarget);
     const pdf = data.get('pdf');
-    if (!(pdf instanceof File) || !pdf.size) { setError('Choose a PDF to publish.'); return; }
-    if (!pdf.name.toLowerCase().endsWith('.pdf')) { setError('Choose a PDF file.'); return; }
-    if (pdf.size > MAX_PDF_BYTES) { setError('The PDF must be 20 MB or smaller.'); return; }
+    const newPdf = pdf instanceof File && pdf.size > 0 ? pdf : null;
+    if (!newPdf && !savedPdf) { setError('Choose a PDF to publish.'); return; }
+    if (newPdf && !newPdf.name.toLowerCase().endsWith('.pdf')) { setError('Choose a PDF file.'); return; }
+    if (newPdf && newPdf.size > MAX_PDF_BYTES) { setError('The PDF must be 20 MB or smaller.'); return; }
     if (!department || !subject) { setError('Choose a department and subject.'); return; }
 
     const input = {
       department_id: department,
       subject_id: subject,
       course_id: course || null,
-      title: String(data.get('title') ?? '').trim(),
-      short_description: String(data.get('description') ?? '').trim(),
-      kind: String(data.get('kind')) as NoteKind,
+      title: title.trim(),
+      short_description: summary.trim(),
+      kind,
     };
     setError('');
     setProgress('Saving note…');
     try {
       const draft = draftId ? await notesApi.update(draftId, input) : await notesApi.createDraft(input);
       setDraftId(draft.id);
-      setProgress('Uploading PDF…');
-      await notesApi.uploadPdf(draft.id, pdf);
+      if (newPdf) {
+        setProgress('Uploading PDF…');
+        await notesApi.uploadPdf(draft.id, newPdf);
+        setSavedPdf(true);
+      }
       setProgress('Publishing note…');
       await notesApi.publish(draft.id);
       window.dispatchEvent(new Event('fieldnotes:notes-changed'));
@@ -108,7 +139,7 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
     <form onSubmit={event => void submit(event)}>
       <div className="form-field">
         <label htmlFor="uploadTitle">Note title</label>
-        <input id="uploadTitle" name="title" required maxLength={100} placeholder="e.g. Graph Theory, explained" />
+        <input id="uploadTitle" name="title" required maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Graph Theory, explained" />
       </div>
       <div className="form-grid">
         <div className="form-field">
@@ -153,7 +184,7 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
       <p className="form-hint">Choosing a course fills in its subject. If your course is not listed, leave it blank and choose a subject.</p>
       <div className="form-field">
         <label htmlFor="uploadType">Type</label>
-        <select id="uploadType" name="kind" defaultValue="lecture_notes">
+        <select id="uploadType" name="kind" value={kind} onChange={event => setKind(event.target.value as NoteKind)}>
           <option value="lecture_notes">LECTURE NOTES</option>
           <option value="exam_prep">EXAM PREP</option>
           <option value="problem_set">PROBLEM SET</option>
@@ -163,18 +194,18 @@ export function ShareNoteDialog({ onClose }: { onClose: () => void }) {
       </div>
       <div className="form-field">
         <label htmlFor="uploadDescription">Summary</label>
-        <textarea id="uploadDescription" name="description" required maxLength={300} placeholder="What will classmates learn?" />
+        <textarea id="uploadDescription" name="description" required maxLength={300} value={summary} onChange={event => setSummary(event.target.value)} placeholder="What will classmates learn?" />
       </div>
       <div className="form-field">
         <label htmlFor="uploadPdf">PDF note</label>
-        <input id="uploadPdf" name="pdf" type="file" accept="application/pdf,.pdf" required onChange={event => setPdfName(event.target.files?.[0]?.name ?? '')} />
+        <input id="uploadPdf" name="pdf" type="file" accept="application/pdf,.pdf" required={!savedPdf} onChange={event => setPdfName(event.target.files?.[0]?.name ?? '')} />
         {pdfName && <small className="form-hint">Selected: {pdfName} · Maximum 20 MB</small>}
       </div>
       {error && <p className="auth-error" role="alert">{error}{draftId ? ' Your draft is saved; retry to publish it.' : ''}</p>}
       {progress && <p role="status">{progress}</p>}
       <div className="modal-actions">
         <button className="action-button secondary" type="button" onClick={onClose} disabled={Boolean(progress)}>CANCEL</button>
-        <button className="action-button" type="submit" disabled={Boolean(progress) || directoryLoading || coursesLoading || !department || !subject}>
+        <button className="action-button" type="submit" disabled={Boolean(progress) || directoryLoading || loadFailed || coursesLoading || !department || !subject}>
           {progress || 'PUBLISH NOTE'}
         </button>
       </div>
