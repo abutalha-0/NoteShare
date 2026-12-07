@@ -1,6 +1,8 @@
 # Fieldnotes React client
 
-This is the modular React frontend foundation. The existing `Frontend/` directory remains the static design reference. Feature pages in `src/features/` currently provide route entry points and layout only; API-backed content, forms, authentication, and role-gated navigation are subsequent tasks.
+This is the modular React frontend. The existing `Frontend/` directory remains the static design reference. Step 7 ports its layout, styles, sample notes and PDFs, reader, discussions, saved notes, notifications, profile, moderation, and share/report dialogs. An account dialog provides sign-in, registration, verification, and password reset in the same visual style. The user approved adding these authentication screens because they did not exist in the static prototype.
+
+The static content remains demo data. Saved notes, likes, and locally shared notes use a separate React demo storage key; they are not server records. The account dialog calls the DRF authentication endpoints, while feature data and actions are connected to the API in Step 8. Authentication tokens remain in memory, so a page reload signs the user out.
 
 ## Run locally
 
@@ -17,8 +19,8 @@ Vite serves the client at `http://localhost:5173`. Requests under `/api/v1/` pro
 ## Structure
 
 - `src/app/`: route table and shared application shell.
-- `src/features/`: independent screens for notes, discussions, saved notes, notifications, profile, and moderation.
+- `src/features/`: independent screens for notes, discussions, saved notes, notifications, profile, moderation, and authentication.
 - `src/shared/api/http.ts`: typed JSON request helper that enforces relative `/api/v1/` paths and the API error envelope.
 - `src/shared/ui/`: reusable presentation components.
 
-The API contract is in `../contracts/`. The shared request helper accepts a bearer token supplied by a future authentication module; it does not store credentials.
+The API contract is in `../contracts/`. The auth module owns credentials and refresh handling. Run `pnpm test` for its session tests.

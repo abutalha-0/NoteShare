@@ -9,12 +9,10 @@ interface FeaturePageProps {
 
 export function FeaturePage({ eyebrow, title, description, children }: FeaturePageProps) {
   return (
-    <div className="feature-page">
-      <div className="feature-heading">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
+    <div>
+      <span className="section-kicker">{eyebrow}</span>
+      <h1 className="page-heading">{title}</h1>
+      <p className="page-intro">{description}</p>
       {children}
     </div>
   );
