@@ -49,7 +49,7 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const authLinkMode = location.pathname === '/verify-email' ? 'verify' : location.pathname === '/reset-password' ? 'confirm-reset' : null;
-  const isExplore = location.pathname === routes.explore || authLinkMode !== null;
+  const isExplore = location.pathname === routes.explore || location.pathname.startsWith('/notes/') || authLinkMode !== null;
   const closeAccount = () => { setAccountOpen(false); if (authLinkMode) navigate(routes.explore, { replace: true }); };
 
   useLayoutEffect(() => {
@@ -58,6 +58,12 @@ export function AppShell() {
     document.body.classList.toggle('notifications-view', location.pathname === routes.notifications);
     return () => document.body.classList.remove('explore-only', 'discussions-view', 'notifications-view');
   }, [isExplore, location.pathname]);
+
+  useLayoutEffect(() => {
+    const openAccount = () => setAccountOpen(true);
+    window.addEventListener('fieldnotes:sign-in-requested', openAccount);
+    return () => window.removeEventListener('fieldnotes:sign-in-requested', openAccount);
+  }, []);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;

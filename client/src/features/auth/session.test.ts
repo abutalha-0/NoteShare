@@ -59,4 +59,24 @@ describe('AuthSession', () => {
     await session.logout();
     expect(session.getSnapshot()).toEqual({ account: null, signedIn: false });
   });
+
+  it('retries an expired authenticated PDF request after token refresh', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path.endsWith('/login/')) return ok(initial);
+      if (path.endsWith('/me/')) return ok(account);
+      if (path.endsWith('/refresh/')) return ok(rotated);
+      if (path.endsWith('/pdf/')) {
+        const authorization = new Headers(init?.headers).get('Authorization');
+        return authorization === 'Bearer access-1' ? denied() : new Response(new Blob(['pdf data'], { type: 'application/pdf' }));
+      }
+      throw new Error(`Unexpected request: ${path}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const session = new AuthSession();
+    await session.login(credentials);
+    const pdf = await session.requestBlob('/api/v1/notes/note-id/pdf/');
+    expect(await pdf.text()).toBe('pdf data');
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
 });
