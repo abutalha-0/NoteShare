@@ -1,0 +1,7 @@
+SLIDE 02 — PROJECT INTRODUCTION
+
+Suggested script (about 40–50 seconds):
+
+“Fieldnotes brings course notes into one study library. A student can upload a PDF note and label it with the right academic details. Other students can search or filter the library to find useful material. When they open a note, they can read it, save it for later, or discuss it with classmates. The diagram shows this simple flow from sharing a note to learning from it. Our goal is to make useful student knowledge easier to find and reuse.”
+
+Presenter cue: Reveal the flow from left to right. Point first to the PDF, then to the library, then to the actions available to classmates. Keep detailed features for Slide 6.

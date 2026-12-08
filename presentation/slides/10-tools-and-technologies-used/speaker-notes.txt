@@ -1,0 +1,7 @@
+SLIDE 10 — TOOLS AND TECHNOLOGIES USED
+
+Suggested script (about 50–60 seconds):
+
+“Fieldnotes uses three groups of technologies. The frontend is React with TypeScript, built and served during development by Vite. The backend is Python with Django and Django REST Framework; JWTs support authenticated API requests. For storage, SQLite is the local default, MySQL is an optional configuration, and uploaded PDFs and avatars use local media storage. Together, these technologies support the browser interface, API, and stored content shown in the diagram.”
+
+Presenter cue: Follow the numbered rows from top to bottom. Emphasize that MySQL is optional; SQLite is the default local database.

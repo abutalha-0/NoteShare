@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c39">
+  <title>12 · User Interface and System Screenshots — Fieldnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slide" aria-labelledby="slide-title">
+    <div class="ambient" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">f<span>✳</span></span> fieldnotes</span><span class="section-label">USER INTERFACE &amp; SYSTEM SCREENSHOTS</span></header>
+    <section class="headline"><h1 id="slide-title">The product, <em>in action.</em></h1><p>Eight screens. One connected experience.</p></section>
+
+    <section class="showcase" aria-label="Fieldnotes interface screenshots">
+      <div class="screen-stage">
+        <div class="screen-top"><span class="screen-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="screen-path" id="screen-path">fieldnotes / explore</span><span class="screen-index" id="screen-index">01 / 08</span></div>
+        <div class="image-wrap"><img id="featured-screen" src="../../../report/screenshots/03-explore.jpg" alt="Fieldnotes Explore page with search, filters, and a grid of note cards"><span class="scan-line" aria-hidden="true"></span></div>
+        <div class="screen-caption"><div><small id="screen-kicker">01 · DISCOVER</small><strong id="screen-title">Find the right note.</strong></div><button id="full-view" type="button" aria-label="Open full view of Explore screenshot">Full view <span aria-hidden="true">↗</span></button></div>
+      </div>
+
+      <nav class="journey" aria-label="Choose a screenshot">
+        <button class="journey-step active" type="button" data-screen="0" aria-current="step" aria-label="Show Explore screenshot"><img src="../../../report/screenshots/03-explore.jpg" alt=""><span class="step-number">01</span><strong>Explore</strong></button>
+        <button class="journey-step" type="button" data-screen="1" aria-label="Show Share a note screenshot"><img src="../../../report/screenshots/04-share-note.jpg" alt=""><span class="step-number">02</span><strong>Share note</strong></button>
+        <button class="journey-step" type="button" data-screen="2" aria-label="Show Note Reader screenshot"><img src="../../../report/screenshots/05-note-reader.jpg" alt=""><span class="step-number">03</span><strong>Note Reader</strong></button>
+        <button class="journey-step" type="button" data-screen="3" aria-label="Show Discussions screenshot"><img src="../../../report/screenshots/06-discussions.jpg" alt=""><span class="step-number">04</span><strong>Discussions</strong></button>
+        <button class="journey-step" type="button" data-screen="4" aria-label="Show Saved notes screenshot"><img src="../../../report/screenshots/08-saved-notes.jpg" alt=""><span class="step-number">05</span><strong>Saved notes</strong></button>
+        <button class="journey-step" type="button" data-screen="5" aria-label="Show Notifications screenshot"><img src="../../../report/screenshots/10-notifications.jpg" alt=""><span class="step-number">06</span><strong>Notifications</strong></button>
+        <button class="journey-step" type="button" data-screen="6" aria-label="Show Profile screenshot"><img src="../../../report/screenshots/09-profile.jpg" alt=""><span class="step-number">07</span><strong>Profile</strong></button>
+        <button class="journey-step" type="button" data-screen="7" aria-label="Show Review queue screenshot"><img src="../../../report/screenshots/11-review-queue.jpg" alt=""><span class="step-number">08</span><strong>Review queue</strong></button>
+      </nav>
+    </section>
+
+    <span class="slide-number" aria-label="Slide 12">12</span>
+  </main>
+
+  <dialog id="full-view-dialog" aria-label="Full screenshot view"><div class="dialog-bar"><span id="dialog-title">Explore</span><button id="close-dialog" type="button" aria-label="Close full screenshot">×</button></div><img id="dialog-image" src="../../../report/screenshots/03-explore.jpg" alt="Full Fieldnotes Explore screenshot"></dialog>
+
+  <script>
+    const screens = [
+      { src: '../../../report/screenshots/03-explore.jpg', alt: 'Fieldnotes Explore page with search, filters, and a grid of note cards', path: 'fieldnotes / explore', kicker: '01 · DISCOVER', title: 'Find the right note.', name: 'Explore' },
+      { src: '../../../report/screenshots/04-share-note.jpg', alt: 'Fieldnotes Share a note form with course details, summary, and PDF upload', path: 'fieldnotes / share note', kicker: '02 · PUBLISH', title: 'Contribute a PDF.', name: 'Share a note' },
+      { src: '../../../report/screenshots/05-note-reader.jpg', alt: 'Fieldnotes Note Reader with publisher details, save and like actions, and discussion comments', path: 'fieldnotes / note reader', kicker: '03 · READ', title: 'Learn together.', name: 'Note Reader' },
+      { src: '../../../report/screenshots/06-discussions.jpg', alt: 'Fieldnotes Discussions page with student topics and reply counts', path: 'fieldnotes / discussions', kicker: '04 · DISCUSS', title: 'Ask the community.', name: 'Discussions' },
+      { src: '../../../report/screenshots/08-saved-notes.jpg', alt: 'Fieldnotes Saved notes page showing a personal reading list', path: 'fieldnotes / saved', kicker: '05 · SAVE', title: 'Keep notes close.', name: 'Saved notes' },
+      { src: '../../../report/screenshots/10-notifications.jpg', alt: 'Fieldnotes Notifications page showing note and discussion activity', path: 'fieldnotes / notifications', kicker: '06 · STAY UPDATED', title: 'Follow the activity.', name: 'Notifications' },
+      { src: '../../../report/screenshots/09-profile.jpg', alt: 'Fieldnotes Profile page showing a student’s published notes and academic details', path: 'fieldnotes / profile', kicker: '07 · PROFILE', title: 'Show your work.', name: 'Profile' },
+      { src: '../../../report/screenshots/11-review-queue.jpg', alt: 'Fieldnotes Review queue with a reported note and moderation decisions', path: 'fieldnotes / review queue', kicker: '08 · MODERATE', title: 'Keep content useful.', name: 'Review queue' }
+    ];
+    let selected = 0;
+    const featured = document.getElementById('featured-screen');
+    const steps = [...document.querySelectorAll('.journey-step')];
+    const dialog = document.getElementById('full-view-dialog');
+    function selectScreen(index) {
+      selected = index;
+      const screen = screens[index];
+      featured.classList.remove('screen-enter');
+      void featured.offsetWidth;
+      featured.src = screen.src;
+      featured.alt = screen.alt;
+      featured.classList.add('screen-enter');
+      document.getElementById('screen-path').textContent = screen.path;
+      document.getElementById('screen-index').textContent = `0${index + 1} / 08`;
+      document.getElementById('screen-kicker').textContent = screen.kicker;
+      document.getElementById('screen-title').textContent = screen.title;
+      document.getElementById('full-view').setAttribute('aria-label', `Open full view of ${screen.name} screenshot`);
+      steps.forEach((step, i) => { step.classList.toggle('active', i === index); if (i === index) step.setAttribute('aria-current', 'step'); else step.removeAttribute('aria-current'); });
+    }
+    steps.forEach(step => step.addEventListener('click', () => selectScreen(Number(step.dataset.screen))));
+    document.getElementById('full-view').addEventListener('click', () => {
+      const screen = screens[selected];
+      document.getElementById('dialog-title').textContent = screen.name;
+      const image = document.getElementById('dialog-image');
+      image.src = screen.src;
+      image.alt = `Full screenshot: ${screen.alt}`;
+      dialog.showModal();
+    });
+    document.getElementById('close-dialog').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.addEventListener('keydown', event => { if (dialog.open || !['ArrowLeft','ArrowRight'].includes(event.key)) return; selectScreen((selected + (event.key === 'ArrowRight' ? 1 : screens.length - 1)) % screens.length); });
+  </script>
+</body>
+</html>

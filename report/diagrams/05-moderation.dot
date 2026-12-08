@@ -1,0 +1,25 @@
+digraph ER {
+graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.75", ranksep="1.0", splines=polyline, outputorder=edgesfirst];
+node [shape=plain, fontname="DejaVu Sans", fontsize=12];
+edge [color="#64748b", penwidth=1.15, arrowsize=0.65];
+label="Reports and moderation"; labelloc=t; fontsize=18; fontname="DejaVu Sans";
+"users" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>users</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"profiles" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>profiles</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"notes" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>notes</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"note_comments" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>note_comments</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"discussion_topics" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>discussion_topics</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"discussion_replies" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>discussion_replies</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"moderation_cases" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>moderation_cases</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">note_id</TD><TD PORT="note_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">note_comment_id</TD><TD PORT="note_comment_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">discussion_topic_id</TD><TD PORT="discussion_topic_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">discussion_reply_id</TD><TD PORT="discussion_reply_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">profile_user_id</TD><TD PORT="profile_user_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"reports" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>reports</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">case_id</TD><TD PORT="case_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">reporter_id</TD><TD PORT="reporter_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"moderation_actions" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>moderation_actions</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">case_id</TD><TD PORT="case_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">moderator_id</TD><TD PORT="moderator_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">affected_user_id</TD><TD PORT="affected_user_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"moderation_actions":"case_id":e -> "moderation_cases":w;
+"moderation_actions":"affected_user_id":e -> "users":w;
+"moderation_actions":"moderator_id":e -> "users":w;
+"moderation_cases":"discussion_reply_id":e -> "discussion_replies":w;
+"moderation_cases":"discussion_topic_id":e -> "discussion_topics":w;
+"moderation_cases":"note_comment_id":e -> "note_comments":w;
+"moderation_cases":"note_id":e -> "notes":w;
+"moderation_cases":"profile_user_id":e -> "profiles":w;
+"reports":"case_id":e -> "moderation_cases":w;
+"reports":"reporter_id":e -> "users":w;
+}

@@ -1,0 +1,19 @@
+digraph ER {
+graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.75", ranksep="1.0", splines=polyline, outputorder=edgesfirst];
+node [shape=plain, fontname="DejaVu Sans", fontsize=12];
+edge [color="#64748b", penwidth=1.15, arrowsize=0.65];
+label="Accounts and profiles"; labelloc=t; fontsize=18; fontname="DejaVu Sans";
+"users" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>users</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR></TABLE>>];
+"password_credentials" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>password_credentials</B></TD></TR><TR><TD ALIGN="LEFT">user_id</TD><TD PORT="user_id" ALIGN="RIGHT">PK/FK</TD></TR></TABLE>>];
+"user_roles" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>user_roles</B></TD></TR><TR><TD ALIGN="LEFT">user_id</TD><TD PORT="user_id" ALIGN="RIGHT">PK/FK</TD></TR><TR><TD ALIGN="LEFT">role</TD><TD PORT="role" ALIGN="RIGHT">PK</TD></TR></TABLE>>];
+"auth_sessions" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>auth_sessions</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">user_id</TD><TD PORT="user_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"auth_action_tokens" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>auth_action_tokens</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">user_id</TD><TD PORT="user_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"profiles" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>profiles</B></TD></TR><TR><TD ALIGN="LEFT">user_id</TD><TD PORT="user_id" ALIGN="RIGHT">PK/FK</TD></TR><TR><TD ALIGN="LEFT">university_id</TD><TD PORT="university_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">department_id</TD><TD PORT="department_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"profile_interests" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>profile_interests</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">user_id</TD><TD PORT="user_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"auth_action_tokens":"user_id":e -> "users":w;
+"auth_sessions":"user_id":e -> "users":w;
+"password_credentials":"user_id":e -> "users":w;
+"profile_interests":"user_id":e -> "profiles":w;
+"profiles":"user_id":e -> "users":w;
+"user_roles":"user_id":e -> "users":w;
+}

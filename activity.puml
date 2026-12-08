@@ -1,0 +1,32 @@
+@startuml
+' Overview. Detailed activity diagrams are in diagrams/activity/.
+title Fieldnotes — activity overview
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+
+start
+:Open Fieldnotes;
+if (Session restored?) then (yes)
+  :Show application;
+else (no)
+  :Register or sign in;
+  :Show application;
+endif
+while (Continue using Fieldnotes?) is (yes)
+  :Choose a feature;
+  switch (Feature)
+  case (Notes)
+    :Find, read or interact with notes;
+  case (Share)
+    :Create draft, provide PDF and publish;
+  case (Discussions)
+    :Browse, start or reply to discussions;
+  case (Account)
+    :View saved notes, profile or notifications;
+  case (Moderation)
+    :Review reports if authorized;
+  endswitch
+endwhile (no)
+:Sign out;
+stop
+@enduml

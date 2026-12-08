@@ -1,0 +1,7 @@
+SLIDE 08 — SYSTEM DESIGN AND ARCHITECTURE
+
+Suggested script (about 60–75 seconds):
+
+“The user starts in the React and Vite frontend. Its screens and routes present the features, the auth session manages sign-in, and the API client sends HTTP requests with JSON, PDF uploads, and a JWT where needed. The Django REST API receives those requests at /api/v1. URL routing selects the feature, JWT and permission checks decide who can act, and the domain services apply the rules for accounts, profiles, academics, notes, discussions, moderation, and notifications. The API returns JSON or access-checked files. Django ORM stores structured records in SQLite locally or MySQL when configured. Django storage keeps the actual PDF and avatar files in local media by default.”
+
+Presenter cue: Follow the arrows from the user through React to the API. Point to the three frontend blocks, then the API checks and domain service chips. Finish at the two storage cylinders: the database holds records and metadata; file storage holds uploaded bytes.

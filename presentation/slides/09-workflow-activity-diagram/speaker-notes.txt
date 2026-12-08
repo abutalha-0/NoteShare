@@ -1,0 +1,7 @@
+SLIDE 09 — WORKFLOW / ACTIVITY DIAGRAM
+
+Suggested script (about 55–65 seconds):
+
+“This diagram follows one note from draft to discovery. A member first enters the title and academic details, then the frontend creates a draft. The PDF is uploaded to that draft. The server checks the PDF’s type, readability, encryption status, page count, and size. If it is rejected, the member fixes the file and tries the upload again. If it is accepted, the member publishes the note. The publish action checks the draft, its academic references, and the stored PDF. The note then becomes visible in search, and relevant members receive a new-note notification.”
+
+Presenter cue: Follow the top row from left to right. At the diamond, briefly trace the red retry loop, then follow the “YES” path leftward through Publish note and Discoverable to the end marker.

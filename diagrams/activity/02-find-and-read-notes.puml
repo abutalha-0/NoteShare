@@ -1,0 +1,62 @@
+@startuml
+title Fieldnotes — find, read and interact with notes
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+|Member|
+start
+:Open Explore and choose search filters;
+|React frontend|
+:Request matching notes;
+|Django REST API|
+:Filter published, visible notes;
+|Database and PDF storage|
+:Return matching records;
+|React frontend|
+:Show results;
+|Member|
+if (Open a note?) then (yes)
+  |React frontend|
+  :Request note, comments and PDF;
+  |Django REST API|
+  :Check note visibility;
+  |Database and PDF storage|
+  :Read note, comments and PDF;
+  |React frontend|
+  :Show note reader and PDF preview;
+  |Member|
+  switch (Optional action)
+  case (Like or save)
+    |React frontend|
+    :Send like/save change;
+    |Django REST API|
+    :Update engagement;
+    |Database and PDF storage|
+    :Save like or saved-note entry;
+  case (Comment)
+    |Member|
+    :Write comment;
+    |React frontend|
+    :Submit comment;
+    |Django REST API|
+    :Create comment and notification;
+    |Database and PDF storage|
+    :Save comment and notification;
+  case (Report)
+    |Member|
+    :Choose reason and optional details;
+    |React frontend|
+    :Submit report;
+    |Django REST API|
+    :Create or update moderation case;
+    |Database and PDF storage|
+    :Save report and case;
+  case (Download)
+    |React frontend|
+    :Download the loaded PDF;
+  case (None)
+    |Member|
+    :Close note reader;
+  endswitch
+endif
+stop
+@enduml

@@ -1,0 +1,9 @@
+SLIDE 04 — PROJECT OBJECTIVES AND SCOPE
+
+Suggested script (about 55–65 seconds):
+
+“Our main objective was to build a working university note sharing and discussion platform and check its core behavior against clear requirements. We followed four steps. First, we defined what members, moderators, and administrators should be allowed to do. Next, we designed the modules and data relationships. Then we built the main workflows: publishing and finding notes, reading and saving them, discussion, profiles, notifications, and moderation. Finally, we tested representative valid and invalid operations and documented the remaining limits.
+
+The current project covers academic notes and discovery, student interaction, profiles, alerts, reporting, and moderator review. Email verification and password reset, prepublication review, and production deployment remain later work.”
+
+Presenter cue: Trace the four cards from left to right, then point to the solid current-scope box and the dashed later-work box. “Academic notes” includes department and subject classification. Do not describe the later-work items as implemented features.

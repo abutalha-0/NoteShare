@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f0">
+  <title>13 · Software Testing — Fieldnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slide" aria-labelledby="slide-title">
+    <div class="grid-texture" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">f<span>✳</span></span> fieldnotes</span><span class="section-label">SOFTWARE TESTING</span></header>
+    <section class="headline"><h1 id="slide-title">Two ways to <em>test.</em></h1><p>Observe the behavior. Trace the logic.</p></section>
+
+    <section class="test-panels" aria-label="Black-box and white-box testing examples">
+      <article class="panel blackbox">
+        <div class="panel-heading"><span class="panel-index">01 / EXTERNAL VIEW</span><h2>Black-box testing</h2><p>Input → system → expected response</p></div>
+        <div class="black-diagram" role="img" aria-label="Three Fieldnotes black-box examples: searching graph gives one matching note, publishing without a PDF returns 409, and creating a draft without a token returns 401.">
+          <div class="test-inputs"><span>Search “graph”</span><span>Publish, no PDF</span><span>Draft, no token</span></div>
+          <div class="sealed-system"><span class="seal-symbol" aria-hidden="true">?</span><strong>Fieldnotes<br>API</strong><span class="seal-pulse" aria-hidden="true"></span></div>
+          <div class="test-outputs"><span><b>1</b> result</span><span><b>409</b> blocked</span><span><b>401</b> denied</span></div>
+        </div>
+      </article>
+
+      <article class="panel whitebox">
+        <div class="panel-heading"><span class="panel-index">02 / INTERNAL VIEW</span><h2>White-box testing</h2><p>Follow each decision inside the code</p></div>
+        <div class="logic" role="img" aria-label="The publish_note service checks whether a note is an unrestricted draft, then whether its PDF exists. Failed checks return 409; passing both publishes the note and creates notifications.">
+          <div class="code-entry">notes.services.<strong>publish_note()</strong></div>
+          <div class="logic-line"><span class="down" aria-hidden="true">↓</span><span class="decision">Unrestricted draft?</span><span class="no-path"><small>NO</small><b>409</b></span></div>
+          <div class="logic-line"><span class="down" aria-hidden="true">↓</span><span class="decision">PDF exists?</span><span class="no-path"><small>NO</small><b>409</b></span></div>
+          <div class="logic-success"><small>YES ↓</small><strong>Publish + notify</strong></div>
+        </div>
+      </article>
+    </section>
+
+    <div class="results" aria-label="Verified test results: 46 Django tests and 4 React tests passed"><span class="results-label">VERIFIED RUN</span><span><b>46</b> Django tests <i>✓</i></span><span><b>4</b> React tests <i>✓</i></span><strong>50 passed</strong></div>
+    <span class="slide-number" aria-label="Slide 13">13</span>
+  </main>
+</body>
+</html>

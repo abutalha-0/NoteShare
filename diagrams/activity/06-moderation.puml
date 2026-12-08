@@ -1,0 +1,40 @@
+@startuml
+title Fieldnotes — review a reported case
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+|Moderator / Admin|
+start
+:Open Review queue;
+|React frontend|
+if (Moderator or admin role?) then (yes)
+  :Request open cases;
+  |Django REST API|
+  :Return case details and reports;
+  |React frontend|
+  :Show review queue;
+  |Moderator / Admin|
+  if (Case available?) then (yes)
+    :Inspect case and enter explanation;
+    if (Decision?) then (Dismiss)
+      |React frontend|
+      :Submit dismiss action;
+    else (Remove content)
+      |React frontend|
+      :Submit hide-content action;
+    endif
+    |Django REST API|
+    :Validate role and apply decision;
+    |Database|
+    :Save action and resolve case;
+    :Hide content if removal was chosen;
+    |React frontend|
+    :Update review queue;
+  else (no)
+    |React frontend|
+    :Show empty queue;
+  endif
+else (no)
+  :Show moderator access required;
+endif
+stop
+@enduml

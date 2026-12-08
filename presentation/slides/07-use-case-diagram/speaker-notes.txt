@@ -1,0 +1,7 @@
+SLIDE 07 — USE CASE DIAGRAM
+
+Suggested script (about 45–55 seconds):
+
+“This is a concise view of the existing Fieldnotes use case diagram. A visitor can create an account and sign in. After signing in, a member can find and read notes, share a PDF, save or comment on notes, join discussions, use profiles and notifications, and report a note. A moderator or administrator also has member access, and can review reports and either dismiss a case or remove reported content. The diagram groups related actions so the main responsibilities are clear without showing every individual operation.”
+
+Presenter cue: Read the three actors from top to bottom. Explain that this slide summarizes the React application diagram; the complete source diagram contains more detailed actions. The public backend API has additional read actions, but the current frontend shows feature screens after sign-in.

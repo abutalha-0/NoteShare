@@ -1,0 +1,13 @@
+digraph ER {
+graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.75", ranksep="1.0", splines=polyline, outputorder=edgesfirst];
+node [shape=plain, fontname="DejaVu Sans", fontsize=12];
+edge [color="#64748b", penwidth=1.15, arrowsize=0.65];
+label="Independent discussions"; labelloc=t; fontsize=18; fontname="DejaVu Sans";
+"users" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>users</B></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#64748b">reference</FONT></TD></TR></TABLE>>];
+"discussion_topics" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>discussion_topics</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">author_id</TD><TD PORT="author_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"discussion_replies" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe" COLSPAN="2"><B>discussion_replies</B></TD></TR><TR><TD ALIGN="LEFT">id</TD><TD PORT="id" ALIGN="RIGHT">PK</TD></TR><TR><TD ALIGN="LEFT">topic_id</TD><TD PORT="topic_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">author_id</TD><TD PORT="author_id" ALIGN="RIGHT">FK</TD></TR><TR><TD ALIGN="LEFT">parent_reply_id</TD><TD PORT="parent_reply_id" ALIGN="RIGHT">FK</TD></TR></TABLE>>];
+"discussion_replies":"topic_id":e -> "discussion_topics":w;
+"discussion_replies":"author_id":e -> "users":w;
+"discussion_topics":"author_id":e -> "users":w;
+"discussion_replies":w -> "discussion_replies":n [constraint=false, color="#94a3b8", label="parent_reply_id", fontsize=9, fontname="DejaVu Sans"];
+}

@@ -2,6 +2,8 @@
 
 Fieldnotes has a Django REST Framework API in the root directory and a React/Vite app in [`client/`](./client/). The original static design is retained in `Frontend/` as a reference.
 
+For the architecture and workflows, see [ARCHITECTURE.md](./ARCHITECTURE.md). The [frontend use case diagram](./usecase.puml) has an [A4 PDF](./output/pdf/fieldnotes-usecase-a4.pdf); [usecase-full.puml](./usecase-full.puml) retains the detailed backend API version.
+
 ## Run locally
 
 Install Python 3.12, Node.js 22.12 or newer, and pnpm 11. The commands below use a Unix shell; on Windows, use `py -3.12 -m venv .venv`, `.venv\Scripts\python` in place of `.venv/bin/python`, and `copy` in place of `cp`.

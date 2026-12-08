@@ -1,0 +1,48 @@
+@startuml
+title Fieldnotes — discussions
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+|Member|
+start
+:Open Discussions and search topics;
+|React frontend|
+:Request matching topics;
+|Django REST API|
+:Return visible topics;
+|React frontend|
+:Show topic list;
+|Member|
+if (Start new topic?) then (yes)
+  :Enter title and optional description;
+  |React frontend|
+  :Submit topic;
+  |Django REST API|
+  :Validate and create topic;
+  |Database|
+  :Save topic;
+  |React frontend|
+  :Open created topic;
+else (no)
+  |Member|
+  :Open existing topic;
+  |React frontend|
+  :Request topic and replies;
+  |Django REST API|
+  :Return topic and replies;
+endif
+|React frontend|
+:Show discussion thread;
+|Member|
+if (Reply to open topic?) then (yes)
+  :Write reply;
+  |React frontend|
+  :Submit reply;
+  |Django REST API|
+  :Create reply and notification;
+  |Database|
+  :Save reply and notification;
+  |React frontend|
+  :Show new reply;
+endif
+stop
+@enduml

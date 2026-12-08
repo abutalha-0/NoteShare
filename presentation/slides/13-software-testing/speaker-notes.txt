@@ -1,0 +1,11 @@
+SLIDE 13 — SOFTWARE TESTING
+
+Suggested script (about 65–75 seconds):
+
+“Our testing uses the two perspectives covered in class. In black-box testing, we judge the system from its inputs and outputs without needing to know the implementation. For example, searching for ‘graph’ should return one matching note; trying to publish without a PDF should be blocked with HTTP 409; and creating a draft without authentication should return HTTP 401. These outcomes are checked in the Django API tests.
+
+In white-box testing, we look at the code path and exercise its decisions. The publish_note service first checks that the note is an unrestricted draft, then checks that its PDF exists. A failed check returns 409; a valid path publishes the note and creates notifications. The React session tests also exercise internal paths for token refresh, retry, logout, and restore.
+
+We ran the repository suites for this slide: all 46 Django tests and all 4 React tests passed. These are test counts, not a claim of full branch coverage.”
+
+Presenter cue: Point to the left side for external behavior, then trace the decisions on the right. Finish with the verified test strip.

@@ -1,0 +1,7 @@
+SLIDE 12 — USER INTERFACE AND SYSTEM SCREENSHOTS
+
+Suggested script (about 60–75 seconds):
+
+“These are screenshots of the working Fieldnotes interface. Explore provides a searchable library; Share a note guides PDF publication; and the Note Reader combines the file with save, like, and comment actions. The other screens show how the experience continues: students can start discussions, return to saved notes, follow activity through notifications, and present their work on a profile. The review queue gives moderators a place to handle reported content. Together, these eight views show the main user experience from discovery to community and moderation.”
+
+Presenter cue: Click any thumbnail to feature it. Use “Full view” to show the uncropped original screenshot. The right arrow key advances; the left arrow key goes back. For a short talk, focus on Explore, Share a note, Note Reader, and one community screen.

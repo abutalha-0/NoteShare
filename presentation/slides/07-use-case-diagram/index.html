@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c39">
+  <title>07 · Use Case Diagram — Fieldnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slide" aria-labelledby="slide-title">
+    <div class="ambient" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">f<span>✳</span></span> fieldnotes</span><span class="section-label">USE CASE DIAGRAM</span></header>
+    <section class="headline"><h1 id="slide-title">Who does <em>what?</em></h1></section>
+    <a class="full-view" href="Pasted%20image.png" target="_blank" rel="noopener" aria-label="Open the complete Fieldnotes use case image in a new tab">Full view <span aria-hidden="true">↗</span></a>
+
+    <div class="diagram" role="img" aria-label="Concise Fieldnotes frontend use case diagram. Visitor: register and sign in. Member: find and read notes, share PDF notes, save and comment, discuss, view profiles and alerts, and report a note. Moderator or Admin: review reports and dismiss or remove reported content. Moderator and Admin also have member actions.">
+      <svg viewBox="0 0 1440 530" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs><marker id="inherit-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#f0b877" stroke-width="1.4"/></marker></defs>
+        <rect class="system-boundary" x="330" y="20" width="1075" height="492" rx="18" />
+        <text class="system-label" x="366" y="57">FIELDNOTES APPLICATION</text>
+
+        <g class="associations">
+          <path d="M203 105 H425"/><path d="M203 105 C350 105 655 105 780 105"/>
+          <path d="M203 273 C310 273 310 229 418 229"/><path d="M203 273 C395 273 545 229 753 229"/><path d="M203 273 C520 273 830 229 1083 229"/>
+          <path d="M203 273 C310 273 310 324 418 324"/><path d="M203 273 C395 273 545 324 753 324"/><path d="M203 273 C520 273 830 324 1083 324"/>
+          <path d="M203 440 H425"/><path d="M203 440 C350 440 655 440 780 440"/>
+        </g>
+
+        <g class="actor visitor"><circle cx="147" cy="70" r="17"/><path d="M147 89 V133 M115 108 H179 M147 133 L121 163 M147 133 L173 163"/><text x="147" y="195">Visitor</text></g>
+        <g class="actor member"><circle cx="147" cy="239" r="17"/><path d="M147 258 V302 M115 277 H179 M147 302 L121 332 M147 302 L173 332"/><text x="147" y="365">Member</text></g>
+        <g class="actor reviewer"><circle cx="147" cy="405" r="17"/><path d="M147 424 V466 M115 443 H179 M147 466 L121 494 M147 466 L173 494"/><text x="147" y="520">Moderator / Admin</text></g>
+
+        <g class="case visitor-case"><ellipse cx="540" cy="105" rx="115" ry="37"/><text x="540" y="113">Register</text></g>
+        <g class="case visitor-case"><ellipse cx="895" cy="105" rx="115" ry="37"/><text x="895" y="113">Sign in</text></g>
+
+        <g class="case member-case"><ellipse cx="540" cy="229" rx="122" ry="37"/><text x="540" y="237">Find &amp; read notes</text></g>
+        <g class="case member-case"><ellipse cx="870" cy="229" rx="117" ry="37"/><text x="870" y="237">Share PDF notes</text></g>
+        <g class="case member-case"><ellipse cx="1200" cy="229" rx="117" ry="37"/><text x="1200" y="237">Save &amp; comment</text></g>
+        <g class="case member-case"><ellipse cx="540" cy="324" rx="122" ry="37"/><text x="540" y="332">Discuss</text></g>
+        <g class="case member-case"><ellipse cx="870" cy="324" rx="117" ry="37"/><text x="870" y="332">Profiles &amp; alerts</text></g>
+        <g class="case member-case"><ellipse cx="1200" cy="324" rx="117" ry="37"/><text x="1200" y="332">Report a note</text></g>
+
+        <g class="case reviewer-case"><ellipse cx="540" cy="440" rx="115" ry="37"/><text x="540" y="448">Review reports</text></g>
+        <g class="case reviewer-case"><ellipse cx="895" cy="440" rx="115" ry="37"/><text x="895" y="448">Dismiss / remove</text></g>
+      </svg>
+    </div>
+
+    <div class="mobile-diagram" aria-label="Use cases by actor">
+      <section><h2>Visitor</h2><p>Register <span>·</span> Sign in</p></section>
+      <section><h2>Member</h2><p>Find &amp; read <span>·</span> Share PDF <span>·</span> Save &amp; comment <span>·</span> Discuss <span>·</span> Profiles &amp; alerts <span>·</span> Report</p></section>
+      <section><h2>Moderator / Admin</h2><p>Review reports <span>·</span> Dismiss / remove</p></section>
+    </div>
+    <span class="slide-number" aria-label="Slide 7">07</span>
+  </main>
+</body>
+</html>

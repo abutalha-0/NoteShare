@@ -1,0 +1,49 @@
+@startuml
+title Fieldnotes — registration and sign-in
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+|React frontend|
+start
+:Open Fieldnotes;
+if (Stored refresh session?) then (yes)
+  |Django REST API|
+  :Refresh session and load account;
+  if (Session valid?) then (yes)
+    |React frontend|
+    :Show application;
+    stop
+  endif
+endif
+|React frontend|
+:Show authentication screen;
+|User|
+if (New account?) then (yes)
+  :Enter name, email and password;
+  |React frontend|
+  :Submit registration;
+  |Django REST API|
+  :Validate and create account;
+  if (Registration accepted?) then (yes)
+    |Database|
+    :Save user, student role and profile;
+  else (no)
+    |React frontend|
+    :Show registration error;
+    stop
+  endif
+else (no)
+  :Enter email and password;
+endif
+|React frontend|
+:Submit sign-in;
+|Django REST API|
+:Check credentials and issue tokens;
+if (Sign-in accepted?) then (yes)
+  |React frontend|
+  :Store session and show application;
+else (no)
+  |React frontend|
+  :Show sign-in error;
+endif
+stop
+@enduml

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f0">
+  <title>09 · Workflow / Activity Diagram — Fieldnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slide" aria-labelledby="slide-title">
+    <div class="grid-texture" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">f<span>✳</span></span> fieldnotes</span><span class="section-label">WORKFLOW / ACTIVITY DIAGRAM</span></header>
+    <section class="headline"><h1 id="slide-title">From draft to <em>discovery.</em></h1></section>
+    <a class="full-view" href="full-view.html" target="_blank" rel="noopener" aria-label="Open the full workflow view in a new tab">Full view <span aria-hidden="true">↗</span></a>
+
+    <div class="activity" role="img" aria-label="Note publishing activity diagram. A member enters note details, creates a draft, and uploads a PDF. The server checks whether the PDF is valid. If invalid, the member fixes the file and retries. If valid, the member publishes the note after final checks; the note becomes visible in search and department subscribers receive notifications.">
+      <svg viewBox="0 0 1440 550" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <marker id="arrow-navy" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M1 1 L9 5.5 L1 10" fill="none" stroke="#172c39" stroke-width="1.7"/></marker>
+          <marker id="arrow-red" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M1 1 L9 5.5 L1 10" fill="none" stroke="#c85b3d" stroke-width="1.7"/></marker>
+        </defs>
+        <g class="flows">
+          <path class="flow main-flow" d="M120 132 H215" marker-end="url(#arrow-navy)"/>
+          <path class="flow main-flow" d="M460 132 H555" marker-end="url(#arrow-navy)"/>
+          <path class="flow main-flow" d="M800 132 H895" marker-end="url(#arrow-navy)"/>
+          <path class="flow main-flow" d="M1010 187 V250" marker-end="url(#arrow-navy)"/>
+          <path class="flow valid-flow" d="M890 330 H805" marker-end="url(#arrow-navy)"/>
+          <path class="flow valid-flow" d="M560 330 H465" marker-end="url(#arrow-navy)"/>
+          <path class="flow valid-flow" d="M220 330 H135" marker-end="url(#arrow-navy)"/>
+          <path class="flow retry-flow" d="M1010 405 V439" marker-end="url(#arrow-red)"/>
+          <path class="flow retry-flow" d="M1120 485 H1280 V132 H1125" marker-end="url(#arrow-red)"/>
+        </g>
+        <circle class="traveler navy-traveler" r="6"><animateMotion dur="3.8s" repeatCount="indefinite" path="M120 132 H215"/></circle>
+        <circle class="traveler navy-traveler" r="6"><animateMotion dur="3.8s" begin=".9s" repeatCount="indefinite" path="M460 132 H555"/></circle>
+        <circle class="traveler navy-traveler" r="6"><animateMotion dur="3.8s" begin="1.8s" repeatCount="indefinite" path="M800 132 H895"/></circle>
+        <circle class="traveler red-traveler" r="6"><animateMotion dur="5.4s" begin="2.7s" repeatCount="indefinite" path="M1120 485 H1280 V132 H1125"/></circle>
+
+        <g class="terminal start"><circle cx="90" cy="132" r="30"/><circle cx="90" cy="132" r="11"/></g>
+        <g class="step details"><rect x="220" y="76" width="240" height="112" rx="17"/><text class="step-number" x="245" y="108">01</text><text class="step-title" x="340" y="145">Enter details</text><text class="step-sub" x="340" y="169">subject · title</text></g>
+        <g class="step draft"><rect x="560" y="76" width="240" height="112" rx="17"/><text class="step-number" x="585" y="108">02</text><text class="step-title" x="680" y="145">Create draft</text></g>
+        <g class="step upload"><rect x="900" y="76" width="220" height="112" rx="17"/><text class="step-number" x="925" y="108">03</text><text class="step-title" x="1010" y="145">Upload PDF</text></g>
+
+        <g class="decision"><path d="M1010 255 L1130 330 L1010 405 L890 330 Z"/><text x="1010" y="320">PDF</text><text x="1010" y="351">accepted?</text></g>
+        <text class="branch-label valid-label" x="847" y="308">YES</text>
+        <text class="branch-label retry-label" x="1030" y="432">NO</text>
+
+        <g class="step publish"><rect x="560" y="275" width="240" height="110" rx="17"/><text class="step-number" x="585" y="308">04</text><text class="step-title" x="680" y="343">Publish note</text><text class="step-sub" x="680" y="369">final checks</text></g>
+        <g class="step visible"><rect x="220" y="275" width="240" height="110" rx="17"/><text class="step-number" x="245" y="308">05</text><text class="step-title" x="340" y="343">Discoverable</text><text class="step-sub" x="340" y="369">search + alerts</text></g>
+        <g class="terminal end"><circle cx="100" cy="330" r="31"/><circle cx="100" cy="330" r="21"/><circle cx="100" cy="330" r="11"/></g>
+        <g class="retry-box"><rect x="900" y="445" width="220" height="80" rx="15"/><text x="1010" y="492">Fix &amp; retry</text></g>
+      </svg>
+    </div>
+
+    <div class="mobile-activity" aria-label="Note publishing workflow">
+      <div class="mobile-step"><b>01</b><span>Enter details</span></div><i>↓</i>
+      <div class="mobile-step"><b>02</b><span>Create draft</span></div><i>↓</i>
+      <div class="mobile-step"><b>03</b><span>Upload PDF</span></div><i>↓</i>
+      <div class="mobile-decision">PDF accepted?</div>
+      <div class="mobile-branches"><div><small>NO ↶</small>Fix &amp; retry</div><div><small>YES ↓</small>Publish note</div></div>
+      <i>↓</i><div class="mobile-step final-step"><b>05</b><span>Discoverable + alerts</span></div>
+    </div>
+
+    <span class="slide-number" aria-label="Slide 9">09</span>
+  </main>
+</body>
+</html>

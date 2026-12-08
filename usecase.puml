@@ -1,0 +1,78 @@
+@startuml
+' React frontend only. Detailed backend API diagram: usecase-full.puml.
+left to right direction
+scale 1100 width
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+title Fieldnotes — frontend use cases
+
+actor Visitor
+actor Member
+actor "Moderator / Admin" as Reviewer
+
+Reviewer --|> Member #32608E
+
+rectangle "Fieldnotes React application" {
+  package "Account and profile" {
+    usecase "Register account" as Register
+    usecase "Sign in" as SignIn
+    usecase "Sign out" as SignOut
+    usecase "View member profiles" as ViewProfile
+    usecase "Edit own profile\nand avatar" as EditProfile
+  }
+  package "Study notes" {
+    usecase "Search and filter notes" as Explore
+    usecase "Read / download PDF" as ReadPdf
+    usecase "Share a note\n(draft, upload, publish)" as Share
+    usecase "Provide a PDF" as ProvidePdf
+    usecase "Like, save and comment\non notes" as Engage
+    usecase "View saved notes" as Saved
+  }
+  package "Discussions and updates" {
+    usecase "Browse discussions" as BrowseTopics
+    usecase "Start discussion" as StartTopic
+    usecase "Reply to discussion" as Reply
+    usecase "View notifications" as Inbox
+  }
+  package "Reporting" {
+    usecase "Report a note" as Report
+    usecase "Review reported cases" as Review
+    usecase "Dismiss report" as Dismiss
+    usecase "Remove reported content" as Remove
+  }
+}
+
+Visitor --> Register #B04B3F
+Visitor --> SignIn #A65A23
+
+Member --> SignOut #8B5A21
+Member --> ViewProfile #7A6422
+Member --> EditProfile #55752C
+Member --> Explore #2E7850
+Member --> ReadPdf #28776A
+Member --> Share #237A82
+Member --> Engage #346D9C
+Member --> Saved #4B65A5
+Member --> BrowseTopics #625DA1
+Member --> StartTopic #79599B
+Member --> Reply #8B5089
+Member --> Inbox #A04970
+Member --> Report #A34C59
+
+Reviewer --> Review #815628
+Reviewer --> Dismiss #596C2E
+Reviewer --> Remove #357056
+
+' A shared note needs a PDF. A review can end in either decision.
+Share ..> ProvidePdf #4B6293 : <<include>>
+Dismiss ..> Review #815784 : <<extend>>
+Remove ..> Review #9C4A64 : <<extend>>
+
+legend bottom
+  The frontend shows feature screens after sign-in.
+  Moderator and admin accounts use the same review screen.
+  Only actions exposed by the React UI are shown.
+  Arrow colors distinguish connections; they do not indicate different roles or priority.
+endlegend
+@enduml

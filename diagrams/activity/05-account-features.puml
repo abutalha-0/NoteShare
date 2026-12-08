@@ -1,0 +1,58 @@
+@startuml
+title Fieldnotes — saved notes, profile and notifications
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+|Member|
+start
+:Choose account feature;
+switch (Feature)
+case (Saved notes)
+  |React frontend|
+  :Request saved-note list;
+  |Django REST API|
+  :Return member's saved notes;
+  |React frontend|
+  :Show reading list;
+  |Member|
+  if (Open saved note?) then (yes)
+    |React frontend|
+    :Open note reader;
+  endif
+case (Profile)
+  |React frontend|
+  :Request own or another profile;
+  |Django REST API|
+  :Return permitted profile fields;
+  |React frontend|
+  :Show profile;
+  |Member|
+  if (Edit own profile?) then (yes)
+    :Change details or avatar;
+    |React frontend|
+    :Submit changes;
+    |Django REST API|
+    :Validate profile update;
+    |Database and avatar storage|
+    :Save profile and optional avatar;
+  endif
+case (Notifications)
+  |React frontend|
+  :Request inbox;
+  |Django REST API|
+  :Return member's notifications;
+  |React frontend|
+  :Show inbox;
+  |Member|
+  if (Open notification?) then (yes)
+    |React frontend|
+    :Mark notification read;
+    |Django REST API|
+    :Update read state and check destination;
+    |Database and avatar storage|
+    :Save read timestamp;
+    |React frontend|
+    :Navigate if destination is available;
+  endif
+endswitch
+stop
+@enduml

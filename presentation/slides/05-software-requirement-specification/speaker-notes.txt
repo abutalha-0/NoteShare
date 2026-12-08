@@ -1,0 +1,7 @@
+SLIDE 05 — SOFTWARE REQUIREMENT SPECIFICATION
+
+Suggested script (about 55–65 seconds):
+
+“A Software Requirement Specification organizes what Fieldnotes needs to achieve. Its functional requirements include publishing and finding PDF notes, saving useful notes, and discussing them. Non-functional requirements cover qualities of the system. In our implementation, the server checks access and list endpoints use pagination. The system also has technical constraints: the client uses React, the API uses Django, and development uploads use local media storage. User requirements come from the study tasks we want to support: students need to find relevant notes and ask questions in context. These four groups guide both design and testing.”
+
+Presenter cue: Start at the upper left and move clockwise through the four cards. Do not claim measured response time or production reliability; those have not been established for this local project.

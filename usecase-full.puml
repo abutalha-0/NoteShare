@@ -1,0 +1,163 @@
+@startuml
+' Scope: implemented /api/v1 capabilities. Render with PlantUML.
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+title Fieldnotes — complete implemented use cases
+
+actor "Visitor" as Visitor
+actor "Member\n(active account)" as Member
+actor "Moderator" as Moderator
+actor "Administrator" as Admin
+
+' Role inheritance describes capabilities, not separate account tables.
+Member --|> Visitor
+Moderator --|> Member
+Admin --|> Moderator
+
+rectangle "Fieldnotes system (/api/v1)" {
+  package "Accounts and profiles" {
+    usecase "Register account" as Register
+    usecase "Sign in" as Login
+    usecase "Sign out" as Logout
+    usecase "View own account" as Me
+    usecase "View public profile" as PublicProfile
+    usecase "View own profile" as OwnProfile
+    usecase "Edit profile, affiliation\nand interests" as EditProfile
+    usecase "Set profile privacy" as Privacy
+    usecase "Upload / replace / remove\nprofile avatar" as Avatar
+  }
+
+  package "Academic directory" {
+    usecase "Browse academic records" as BrowseAcademic
+    usecase "Create academic record" as CreateAcademic
+    usecase "Update / deactivate\nacademic record" as UpdateAcademic
+    usecase "View inactive records" as InactiveAcademic
+  }
+
+  package "Notes and study resources" {
+    usecase "Search, filter and sort\npublished notes" as Explore
+    usecase "Read note details" as ReadNote
+    usecase "Read / download note PDF" as ReadPdf
+    usecase "Read note comments" as ReadComments
+    usecase "View own notes" as OwnNotes
+    usecase "Create note draft" as Draft
+    usecase "Edit note metadata" as EditNote
+    usecase "Manage resource links" as Resources
+    usecase "Upload / replace / remove\ndraft PDF" as UploadPdf
+    usecase "Publish draft" as Publish
+    usecase "Archive published note" as Archive
+    usecase "Delete own note" as DeleteNote
+    usecase "Like / unlike note" as Like
+    usecase "Save / unsave note" as Save
+    usecase "View saved notes" as SavedNotes
+    usecase "Add note comment / reply" as AddComment
+    usecase "Edit / delete own comment" as EditComment
+  }
+
+  package "Discussions" {
+    usecase "Search and browse topics" as BrowseTopics
+    usecase "Read topic and replies" as ReadTopic
+    usecase "View own topics" as OwnTopics
+    usecase "Create topic" as CreateTopic
+    usecase "Edit own topic" as EditTopic
+    usecase "Close own topic" as CloseTopic
+    usecase "Delete own topic" as DeleteTopic
+    usecase "Add reply / nested reply" as AddReply
+    usecase "Edit / delete own reply" as EditReply
+  }
+
+  package "Reporting and moderation" {
+    usecase "Report note, comment, topic,\nreply or profile" as Report
+    usecase "List moderation cases" as ListCases
+    usecase "Inspect reports and\naction history" as InspectCase
+    usecase "Begin review" as BeginReview
+    usecase "Dismiss case" as Dismiss
+    usecase "Hide / restore content" as HideRestore
+    usecase "Suspend target owner" as Suspend
+    usecase "Reopen resolved case" as Reopen
+  }
+
+  package "Notifications" {
+    usecase "View own inbox and\nunread count" as Inbox
+    usecase "Mark notification read" as ReadNotification
+  }
+}
+
+' Public API capabilities. The React client currently gates feature screens at sign-in.
+Visitor --> Register
+Visitor --> Login
+Visitor --> PublicProfile
+Visitor --> BrowseAcademic
+Visitor --> Explore
+Visitor --> ReadNote
+Visitor --> ReadPdf
+Visitor --> ReadComments
+Visitor --> BrowseTopics
+Visitor --> ReadTopic
+
+' Active members, including moderators and administrators by inheritance.
+Member --> Logout
+Member --> Me
+Member --> OwnProfile
+Member --> EditProfile
+Member --> Privacy
+Member --> Avatar
+Member --> OwnNotes
+Member --> Draft
+Member --> EditNote
+Member --> Resources
+Member --> UploadPdf
+Member --> Publish
+Member --> Archive
+Member --> DeleteNote
+Member --> Like
+Member --> Save
+Member --> SavedNotes
+Member --> AddComment
+Member --> EditComment
+Member --> OwnTopics
+Member --> CreateTopic
+Member --> EditTopic
+Member --> CloseTopic
+Member --> DeleteTopic
+Member --> AddReply
+Member --> EditReply
+Member --> Report
+Member --> Inbox
+Member --> ReadNotification
+
+' Moderator and administrator permissions.
+Moderator --> ListCases
+Moderator --> InspectCase
+Moderator --> BeginReview
+Moderator --> Dismiss
+Moderator --> HideRestore
+Moderator --> Suspend
+Moderator --> Reopen
+Admin --> CreateAcademic
+Admin --> UpdateAcademic
+Admin --> InactiveAcademic
+
+note bottom of Publish
+  Requires an unrestricted draft with valid
+  academic references and a stored PDF.
+end note
+
+note bottom of Report
+  One active case per target. Each member may
+  report once within that active case.
+end note
+
+note bottom of Inbox
+  Events are generated automatically by publishing,
+  likes, comments, replies and moderation actions.
+end note
+
+legend bottom
+  Scope: implemented backend API behavior.
+  The React client exposes a subset and requires sign-in for feature screens.
+  Email verification, password reset and pending-review workflow are not implemented.
+endlegend
+@enduml

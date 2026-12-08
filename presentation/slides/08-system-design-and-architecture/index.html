@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10242f">
+  <title>08 · System Design and Architecture — Fieldnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slide" aria-labelledby="slide-title">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">f<span>✳</span></span> fieldnotes</span><span class="section-label">SYSTEM DESIGN &amp; ARCHITECTURE</span></header>
+    <section class="headline"><h1 id="slide-title">How the pieces <em>connect.</em></h1></section>
+
+    <div class="architecture" role="img" aria-label="Detailed architecture: a user works in React and Vite screens. The React client has routes, an authentication session, and an API client. It sends HTTP and JWT requests to Django REST API version one and receives JSON or access-checked files. Django routes requests, checks JWT and permissions, and uses domain services for accounts, profiles, academics, notes, discussions, moderation, and notifications. The ORM stores structured data in SQLite locally or configured MySQL. Django file storage stores PDFs and avatars in local media by default.">
+      <svg class="connections" viewBox="0 0 1440 540" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#f0b877" stroke-width="1.7"/></marker>
+          <marker id="arrow-mint" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#b4ddd0" stroke-width="1.7"/></marker>
+        </defs>
+        <path class="wire wire-user" d="M216 270 H326" marker-end="url(#arrow-orange)"/>
+        <path class="wire wire-request" d="M619 239 H715" marker-end="url(#arrow-orange)"/>
+        <path class="wire wire-response" d="M715 304 H619" marker-end="url(#arrow-mint)"/>
+        <path class="wire wire-data" d="M1051 151 H1147" marker-end="url(#arrow-orange)"/>
+        <path class="wire wire-media" d="M1051 411 H1147" marker-end="url(#arrow-orange)"/>
+        <circle class="flow-dot orange-dot" r="5"><animateMotion dur="2.8s" begin=".7s" repeatCount="indefinite" path="M216 270 H326"/></circle>
+        <circle class="flow-dot orange-dot" r="5"><animateMotion dur="3.1s" begin="1.2s" repeatCount="indefinite" path="M619 239 H715"/></circle>
+        <circle class="flow-dot mint-dot" r="5"><animateMotion dur="3.4s" begin="1.8s" repeatCount="indefinite" path="M715 304 H619"/></circle>
+        <circle class="flow-dot orange-dot" r="5"><animateMotion dur="4.1s" begin="2.1s" repeatCount="indefinite" path="M1051 151 H1147"/></circle>
+        <circle class="flow-dot orange-dot" r="5"><animateMotion dur="4.3s" begin="2.6s" repeatCount="indefinite" path="M1051 411 H1147"/></circle>
+      </svg>
+
+      <div class="node user-node"><span class="node-icon" aria-hidden="true">◉</span><h2>User</h2><p>in browser</p></div>
+      <div class="node layer-node react-node">
+        <span class="node-kicker">PRESENTATION LAYER</span><h2>React + Vite</h2>
+        <div class="layer-parts"><span>Screens &amp; routes</span><span>Auth session</span><span>API client</span></div>
+      </div>
+      <div class="node layer-node api-node">
+        <span class="node-kicker">APPLICATION LAYER</span><h2>Django REST API</h2><p>/api/v1</p>
+        <div class="api-steps"><span>URL routing</span><span>JWT + permissions</span></div>
+        <div class="service-label">DOMAIN SERVICES</div>
+        <div class="service-grid"><span>Accounts</span><span>Profiles</span><span>Academics</span><span>Notes</span><span>Discussions</span><span>Moderation</span><span>Notifications</span></div>
+      </div>
+      <div class="node storage-node database-node"><span class="node-kicker">STRUCTURED DATA</span><h2>SQLite <span>or</span> MySQL</h2><p>Users · notes · metadata</p></div>
+      <div class="node storage-node media-node"><span class="node-kicker">FILE STORAGE</span><h2>PDFs &amp; avatars</h2><p>Local media by default</p></div>
+
+      <span class="wire-label request-label">HTTP + JWT</span>
+      <span class="wire-label response-label">JSON/files</span>
+      <span class="wire-label orm-label">Django ORM</span>
+    </div>
+
+    <div class="mobile-architecture" aria-label="Architecture sequence">
+      <div class="mobile-node">User in browser</div><span class="mobile-arrow">↓</span>
+      <div class="mobile-node">React + Vite <small>Screens · Auth · API client</small></div><span class="mobile-arrow">⇅ <small>HTTP · JWT · JSON</small></span>
+      <div class="mobile-node">Django REST API <small>Routing · Permissions · Services</small></div>
+      <div class="mobile-services">Accounts · Profiles · Academics · Notes · Discussions · Moderation · Notifications</div>
+      <span class="mobile-arrow">↙ <small>ORM + file storage</small> ↘</span>
+      <div class="mobile-storage"><div>SQLite / MySQL</div><div>PDFs &amp; avatars</div></div>
+    </div>
+
+    <span class="slide-number" aria-label="Slide 8">08</span>
+  </main>
+</body>
+</html>

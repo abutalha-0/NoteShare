@@ -1,0 +1,611 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\setstretch{1.25}
+\setcounter{secnumdepth}{4}
+
+\newcommand{\rolecases}[6]{%
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\footnotesize}]
+\node[draw,rounded corners,minimum width=2.2cm,minimum height=1cm] (actor) at (0,0) {#1};
+\node[draw,ellipse,align=center,text width=4.1cm,minimum height=1cm,inner sep=3pt] (a) at (6,2.55) {#2};
+\node[draw,ellipse,align=center,text width=4.1cm,minimum height=1cm,inner sep=3pt] (b) at (6,.85) {#3};
+\node[draw,ellipse,align=center,text width=4.1cm,minimum height=1cm,inner sep=3pt] (c) at (6,-.85) {#4};
+\node[draw,ellipse,align=center,text width=4.1cm,minimum height=1cm,inner sep=3pt] (d) at (6,-2.55) {#5};
+\draw[->] (actor) -- (a); \draw[->] (actor) -- (b);
+\draw[->] (actor) -- (c); \draw[->] (actor) -- (d);
+\end{tikzpicture}
+\caption{#6}
+\end{figure}}
+
+\newcommand{\sequencefigure}[7]{%
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\scriptsize}]
+\node[draw] (u) at (0,0) {User};
+\node[draw] (c) at (3,0) {React client};
+\node[draw] (a) at (6,0) {Django API};
+\node[draw] (d) at (9,0) {Database/storage};
+\draw[dashed] (0,-.3)--(0,-6.3); \draw[dashed] (3,-.3)--(3,-6.3);
+\draw[dashed] (6,-.3)--(6,-6.3); \draw[dashed] (9,-.3)--(9,-6.3);
+\draw[->] (0,-1)--node[above,align=center,text width=2.7cm,fill=white,inner sep=1pt]{#2}(3,-1);
+\draw[->] (3,-2)--node[above,align=center,text width=2.7cm,fill=white,inner sep=1pt]{#3}(6,-2);
+\draw[->] (6,-3)--node[above,align=center,text width=2.7cm,fill=white,inner sep=1pt]{#4}(9,-3);
+\draw[->] (9,-4)--node[above,align=center,text width=2.7cm,fill=white,inner sep=1pt]{#5}(6,-4);
+\draw[->] (6,-5)--node[above,align=center,text width=2.7cm,fill=white,inner sep=1pt]{#6}(3,-5);
+\draw[->] (3,-6)--node[above,align=center,text width=2.7cm,fill=white,inner sep=1pt]{#7}(0,-6);
+\end{tikzpicture}
+\caption{#1}
+\end{figure}}
+
+\newcommand{\activityfigure}[6]{%
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small,align=center}]
+\node[draw,rounded corners,text width=5cm] (a) at (0,0) {#2};
+\node[draw,rounded corners,text width=5cm] (b) at (0,-1.5) {#3};
+\node[draw,diamond,aspect=2,text width=2.7cm,inner sep=2pt] (c) at (0,-3.4) {#4};
+\node[draw,rounded corners,text width=5cm] (d) at (0,-5.5) {#5};
+\node[draw,rounded corners,text width=5cm] (e) at (0,-7) {#6};
+\draw[->] (a)--(b); \draw[->] (b)--(c);
+\draw[->] (c)--node[right]{valid}(d); \draw[->] (d)--(e);
+\draw[->] (c.west)--++(-2,0)|-node[left,pos=.25]{invalid}(b.west);
+\end{tikzpicture}
+\caption{#1}
+\end{figure}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\Large\bfseries University Note Sharing \& Discussion Platform\par}
+\vspace{1.2cm}
+{\large A Project Report\par}
+\vspace{0.5cm}
+Submitted in partial fulfillment of the requirements for the degree of\\
+BSc Engg in CSE
+
+\vfill
+\textbf{Submitted by}\\
+Rafi Rahman Chowdhury (Group Leader) --- 20245103346\\
+Sk Dristy Ahmed --- 20245103343\\
+Tasnim Ahmed Protiva --- 20245103348\\
+Abu Talha --- 22235103036\\
+Amit Sarkar --- 22235103283
+
+\vspace{0.6cm}
+Intake 53, Section 6, Fall 2026\\
+CSE 328: Software Engineering-Lab
+
+\vspace{1cm}
+\textbf{Supervised by}\\
+Sourav Kundu
+
+\vfill
+\textbf{Department of Computer Science and Engineering}\\
+Bangladesh University of Business and Technology (BUBT)\\
+9 December 2026
+\end{titlepage}
+
+\chapter*{Candidate's Declaration}
+We declare that the work presented in this report, titled \emph{University Note Sharing \& Discussion Platform}, is the outcome of the analysis, design, implementation, and testing carried out by our group under the supervision of Sourav Kundu.
+
+We further declare that neither this report nor any part of it has been submitted elsewhere for the award of any degree, diploma, or other qualification.
+
+\chapter*{Certification}
+This is to certify that the work presented in this report has been completed by Rafi Rahman Chowdhury (20245103346), Sk Dristy Ahmed (20245103343), Tasnim Ahmed Protiva (20245103348), Abu Talha (22235103036), and Amit Sarkar (22235103283), under my supervision in the Department of Computer Science and Engineering at Bangladesh University of Business and Technology. I recommend that the report be accepted for CSE 328: Software Engineering-Lab.
+
+\chapter*{Preface}
+This report records the development of Fieldnotes, the university note sharing and discussion platform built for CSE 328: Software Engineering-Lab. It begins with the problem and the requirements we set for the system, then follows those requirements through the design, implementation, and tests. We describe the features that are present in the project and identify the work that remains outside its current scope.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Abstract}
+University students often need a way to share course material and discuss it in the context of their academic subjects. This project developed Fieldnotes, a web platform where members can publish PDF notes, browse and search notes by academic classification, save useful material, and take part in note comments and independent discussions. Members can manage profiles and receive notifications; moderators can review reports about content or accounts. The system uses a React and TypeScript client with a Django REST Framework API. Its data model covers accounts, the academic directory, profiles, notes, discussions, moderation, and notifications. Automated verification in the project repository includes 46 passing backend tests and four passing frontend tests. The current work demonstrates the principal application flows in a local environment; production deployment and several account recovery and review workflows remain future work.
+
+\chapter{Introduction}
+
+\section{Introduction}
+Course notes are most useful when students can find the right material for a subject and discuss points they do not understand. In practice, a PDF may be shared without its course or department, and the conversation about it may take place somewhere else. The person looking for that material must then work out whether it is relevant and where to ask a question. Our project addresses this problem within a university study setting.
+
+We developed Fieldnotes as a web application for sharing PDF notes and holding discussions. A member can classify a note by department and subject, optionally associate it with a course, and publish it for others to find. The Explore screen provides search and academic filters; the note reader shows the PDF alongside its details, resource links, likes, and comments. Members can also save notes, start separate discussion topics, reply to other members, and manage a profile. Notifications draw attention to relevant activity. Reporting and moderation functions provide a way to review material or accounts that may require action.
+
+The system consists of a React client and a Django REST Framework API. The API separates accounts, academic records, profiles, notes, discussions, moderation, and notifications into domain modules. This report describes the requirements behind those modules, their design and implementation, and the checks used to verify the completed work.
+
+\section{Motivation}
+The project began with a straightforward difficulty: sharing a file does not, by itself, make that file easy to discover or discuss later. A note needs enough academic context to distinguish it from material for another department or subject. Students also need a way to return to useful notes and ask questions without losing the connection to the source material.
+
+Fieldnotes brings those activities into one place. Its academic directory gives notes a consistent classification, while search and filters help readers narrow the collection. Comments stay attached to a particular note; independent topics allow broader discussion. Saved notes support later reading, and notifications make replies and other activity visible to the affected members. Because the collection is contributed by users, we also included reporting and a moderator review queue. These choices shaped the project more directly than a general file upload page would have.
+
+\section{Objectives}
+The main objective was to build a working university note sharing and discussion platform whose core functions could be checked against clear requirements. The specific objectives were to:
+\begin{itemize}
+\item identify the member, moderator, and administrator activities and define the data and access rules needed for each;
+\item design the application modules and database relationships for accounts, academic classification, profiles, PDF notes, discussions, reports, and notifications;
+\item implement note publication and discovery, PDF reading, saving and commenting, independent discussions, profile management, and the supporting moderation and notification flows; and
+\item verify representative successful and invalid operations through backend and frontend tests, and document the limitations of the current implementation.
+\end{itemize}
+
+\chapter{Software Requirement Specification (SRS)}
+
+\section{Introduction}
+This chapter defines the required behavior of Fieldnotes and the conditions under which it operates. The browser application and its API form one product, although some API functions do not yet have a control in the browser interface.
+
+\subsection{Purpose}
+This SRS gives the project team, supervisor, testers, and maintainers a common account of the system. It identifies inputs, responses, access rules, and expected results. The later design and testing chapters use these requirements to explain the implementation and its verification.
+
+\subsection{Document Conventions}
+A member is an active, verified account using ordinary contribution features. A moderator or administrator has additional server-checked permissions. A note is a classified record with one current PDF; a topic is an independent discussion. The word \emph{shall} denotes a required behavior. Functional requirements are numbered FR-01 onward. API paths use version \texttt{/api/v1/}, and record identifiers are UUIDs.
+
+\subsection{Intended Audience and Reading Suggestions}
+Members and reviewers can read the scope, user classes, and interface descriptions to understand the main workflows. Developers and maintainers should also read the external interface and nonfunctional requirements. Testers can use the numbered requirements with the scenarios in the Testing chapter.
+
+\subsection{Product Scope}
+Fieldnotes supports classified PDF note sharing and discovery, note comments, independent discussions, profiles, saved notes, notifications, reports, and moderation. The academic directory contains universities, disciplines, departments, subjects, and courses. The React client exposes the principal member screens and reviewer queue. Administrators maintain academic records through the API. Outbound verification and password-reset email, a note prepublication review workflow, and production deployment are outside the current implementation.
+
+\section{Overall Description}
+The React client presents forms, lists, readers, and request feedback. A Django REST API validates requests, applies business and access rules, and stores records and uploaded files. Public API reads and client navigation have different boundaries: the API allows public reads of visible material, while the current client shows feature screens after sign-in.
+
+\subsection{Domain Analysis}
+The principal objects are accounts, academic records, profiles, notes, PDF assets, resource links, comments, topics, replies, reports, cases, and notifications. A department belongs to a university and a discipline; a course belongs to a department and subject. A note belongs to a publisher, department, and subject, with an optional course. Comments stay with one note, while topics stand alone. Reports about one target are collected in a moderation case. These relationships give a shared file enough context to be found and discussed.
+
+\subsection{Product Features and Prioritization}
+Account access, active academic lookup, profile management, PDF note publication, discovery, reading, and server-enforced visibility are essential. Likes, saves, comments, discussions, notifications, and reporting are implemented supporting functions. Reviewer decisions and administrator directory maintenance are restricted functions. These priorities describe delivered functions; they do not imply that planned workflows are present.
+
+\subsection{Stakeholders}
+Members publish and use study material. Readers need relevant search results and readable PDFs; publishers need control of their own drafts and notes. Moderators review reported content and keep a decision record. Administrators maintain academic classification. The project group builds and tests the system, and the supervisor assesses the work for the course.
+
+\subsection{User Classes and Characteristics}
+A visitor has no access token and can call public API read endpoints for visible academic records, notes, discussions, and profiles. The browser client currently asks visitors to sign in before showing those screens. An active, verified member may contribute, interact, manage a profile, and report content. A moderator has member rights plus case review. An administrator also has academic-directory write access through the API. These roles use one account model rather than separate user tables.
+
+\subsection{User Story}
+\begin{itemize}
+\item As a member, I want to classify a PDF by department and subject so others can find relevant material.
+\item As a reader, I want to search and filter published notes before opening a PDF.
+\item As a member, I want to save and comment on a note so I can return to it and ask questions in context.
+\item As a member, I want an independent topic for a question that is broader than one note.
+\item As a member, I want to report problematic material for review.
+\item As a moderator, I want reports and action history before recording a decision.
+\item As an administrator, I want to maintain the academic directory used by notes and profiles.
+\end{itemize}
+
+\subsection{Operating Environment}
+The client runs in a JavaScript-capable web browser. The server uses Python 3.12 and Django REST Framework. Local development uses Node.js 22.12 or newer, pnpm 11, and Vite. SQLite is the local default database; MySQL 8 can be configured. The client and server must both be running. Development uploads use local private media storage.
+
+\subsection{Design and Implementation Constraints}
+The client calls relative \texttt{/api/v1/} paths and sends JSON or multipart uploads. Authentication uses Bearer tokens. The server decides permissions, ownership, and visibility. A note has one current PDF, at most five ordered external links, and an optional course consistent with its department and subject. The present local storage setup does not establish production durability. Repository tests verify SQLite behavior; they do not verify MySQL.
+
+\subsection{Assumptions and Dependencies}
+Academic records must be available before a note can be classified and published; a seed command provides a small local directory. The client depends on the API, and the API depends on its database and file storage. Notifications depend on events in the other modules and valid recipients. Optional demo content is a local fixture, not real user material. A hidden or removed target must not become visible through a saved-list detail or notification link.
+
+\subsection{User Documentation}
+The repository README gives setup, migration, seed, and run instructions. The client README describes the screens and development commands. Module API files and the shared contract document the endpoints and response rules. A separate end-user manual has not been produced for this version.
+
+\section{External Interface Requirements}
+Fieldnotes has browser, HTTP API, database, and managed-file interfaces. It does not require a specialized physical device.
+
+\subsection{User Interfaces}
+The signed-in client navigates among Explore notes, Discussions, Saved notes, Notifications, Profile, and an authorized review queue. A Share note action opens the publishing form. Forms report validation and request errors, and lists handle empty results. The client offers light and dark themes. Server visibility rules apply even if a user bypasses the client.
+
+\subsubsection{Register Interface}
+The form accepts display name, email, and password. The server normalizes email, validates the fields and password, and rejects invalid input. Successful registration creates an active student account and profile, after which the client signs in. No activation link is sent in this version.
+
+\subsubsection{Login Interface}
+The form accepts email and password. Valid credentials return access and refresh tokens and allow the client to load the account. Invalid credentials produce an error. The access token stays in memory; a valid refresh token stored for the tab session can restore access after a reload.
+
+\subsubsection{Share Note Interface}
+The form collects title, summary, academic classification, note type, and PDF. Course is optional. Selecting a listed course supplies its subject. The client creates a draft, uploads the PDF, and requests publication. A failed upload or publication leaves the draft for a retry. Longer descriptions and external resource links are supported by the API but do not have controls in this form.
+
+\subsection{Hardware Interfaces}
+A user needs a browser-capable device that can select a PDF or avatar file. The server needs storage for records and uploads. No sensor or special device is used. Minimum processor, memory, or network figures have not been established by performance testing.
+
+\subsection{Software Interfaces}
+The React client calls the Django API. Django models use SQLite locally or configured MySQL. The API uses its storage interface for PDF and avatar files and server libraries for file validation and image processing. Academic maintenance and some owner operations are API-only in the present interface.
+
+\subsection{Communications Interfaces}
+Requests use HTTP under \texttt{/api/v1/}. Ordinary data uses JSON, uploads use multipart form data, and PDF or avatar downloads return binary content. Lists return count, limit, offset, and results; errors carry an \texttt{error} message. Protected requests use an \texttt{Authorization: Bearer} header. Private responses use \texttt{Cache-Control: no-store}. HTTPS is necessary for deployment outside a trusted local environment.
+
+\section{System Features}
+Each feature states its purpose, main request sequence, and required behavior in the current system.
+
+\subsection{Authentication and Authorization}
+Members establish a session, while reviewers and administrators receive only their assigned permissions.
+\subsubsection{Description and Priority}
+This feature is essential because contribution and private data depend on an active account and server-checked access.
+\subsubsection{Stimulus/Response Sequences}
+A visitor submits registration details or login credentials. The server validates them and returns account or token data on success, or an error on failure. A protected request includes an access token. After expiry, the client may refresh and retry once. Logout revokes the refresh session.
+\subsubsection{Functional Requirements}
+\paragraph{RegisterAccount (FR-01)} Valid name, email, and password input shall create an active account, student role, and profile together. Invalid or duplicate data shall not leave a partial account.
+\paragraph{LoginAndRefresh (FR-02)} Valid login shall issue an access and rotating refresh token. Refresh shall replace the old refresh token; logout shall revoke it.
+\paragraph{EnforceAccess (FR-03)} The server shall reject inactive accounts and check ownership and roles for protected operations. A client-visible role label shall not grant permission.
+
+\subsection{Profile and Academic Information}
+Profiles identify members, while the academic directory supplies consistent affiliations and note classifications.
+\subsubsection{Description and Priority}
+Profile management and active directory lookup are essential. Administrator maintenance is a restricted supporting function.
+\subsubsection{Stimulus/Response Sequences}
+A member opens a profile, edits details or privacy choices, and submits them. The server checks academic relationships and saves valid changes together. A reader opening another profile sees only permitted fields. An administrator creates or updates directory records through the API.
+\subsubsection{Functional Requirements}
+\paragraph{ManageProfile (FR-04)} A member shall be able to change display name, bio, university, department, and up to ten ordered interests. A selected department shall belong to the active selected university.
+\paragraph{ProtectProfile (FR-05)} Public responses shall omit email and fields hidden by privacy choices. Unavailable profiles shall not be exposed. Avatar access shall follow the owner's visibility choice.
+\paragraph{MaintainDirectory (FR-06)} Public lookup shall return active universities, disciplines, departments, subjects, and courses. Only an administrator shall create or update these records. An active child shall not be assigned an inactive parent.
+
+\subsection{Publish and Manage Notes}
+Members turn a classified draft with a valid PDF into a published note.
+\subsubsection{Description and Priority}
+Authoring, file validation, and controlled publication are essential. Resource links and later owner edits support the workflow.
+\subsubsection{Stimulus/Response Sequences}
+A member creates a draft with metadata, uploads a PDF, and requests publication. The server checks classification, file, ownership, and state, returning the note or an error. The owner may later edit permitted metadata, archive, or soft-delete through the API.
+\subsubsection{Functional Requirements}
+\paragraph{CreateDraft (FR-07)} A draft shall require department, subject, title, and short description. An optional course shall match the department and subject. A draft may have zero to five ordered HTTP or HTTPS resource links.
+\paragraph{ValidatePDF (FR-08)} Only a readable, unencrypted PDF of at most 20 MB and one to 500 pages shall be accepted. Publication shall require a valid stored PDF.
+\paragraph{Publish and Manage (FR-09)} Only the owner shall change a note. PDF replacement shall be limited to unrestricted drafts. Drafts, archived, deleted, and moderator-hidden notes shall not appear in public results.
+
+\subsection{Discover and Engage with Notes}
+Readers locate published material and interact without seeing private drafts or hidden content.
+\subsubsection{Description and Priority}
+Search, filtering, and PDF reading are essential. Likes, saves, and comments are implemented supporting functions.
+\subsubsection{Stimulus/Response Sequences}
+A reader searches or selects academic filters and receives a paginated visible-note list. Opening a result loads its detail and PDF. A signed-in member may like, save, or comment; the server changes only that member's authorized interaction.
+\subsubsection{Functional Requirements}
+\paragraph{ExploreNotes (FR-10)} Visible published notes shall be searchable and filterable by university, department, subject, course, publisher, and kind, with recent or liked ordering.
+\paragraph{ReadPDF (FR-11)} The PDF endpoint shall serve an available published note and prevent public access to draft, archived, deleted, or hidden files.
+\paragraph{EngageWithNote (FR-12)} A member shall be able to like or unlike, save or unsave, and add or manage owned comments. An unavailable saved note shall remain removable without exposing its details. Deleted or hidden comments shall preserve thread position as bodyless placeholders.
+
+\subsection{Independent Discussions}
+Members can discuss questions that are broader than one PDF.
+\subsubsection{Description and Priority}
+Topics and threaded replies are implemented supporting functions; ownership and visibility are required for reliable discussion.
+\subsubsection{Stimulus/Response Sequences}
+A member creates a topic or submits a reply to an open topic. The server validates the input and checks that a parent reply belongs to the same topic. The topic author may close the topic; owners may edit or soft-delete their contributions.
+\subsubsection{Functional Requirements}
+\paragraph{ManageTopic (FR-13)} Members shall be able to create and search topics. An author shall be able to edit, close, or soft-delete an owned topic. A closed topic shall not take new replies.
+\paragraph{ManageReply (FR-14)} Members shall be able to add nested replies and edit or soft-delete their own replies. Deleted or hidden replies shall remain as bodyless placeholders preserving the conversation tree.
+
+\subsection{Report and Moderate Content}
+Members may report material, and authorized reviewers record decisions with their effects.
+\subsubsection{Description and Priority}
+Reporting and moderation are important for a member-contributed collection. Role checks and durable action history are essential within this feature.
+\subsubsection{Stimulus/Response Sequences}
+A member reports a note, note comment, discussion topic, discussion reply, or profile. The server attaches the report to an active case or opens one. A moderator sees reports and action history, then submits a decision and explanation. The server commits the decision with its effect.
+\subsubsection{Functional Requirements}
+\paragraph{SubmitReport (FR-15)} A report shall include a supported target and reason, with optional details. A target shall have at most one active case, and a member shall report only once within that case.
+\paragraph{ReviewCase (FR-16)} Only moderators or administrators shall see the case queue and history or record an action. Actions include begin review, dismiss, hide, restore, suspend account, and reopen.
+\paragraph{RecordDecision (FR-17)} A decision and its content or account effect shall commit together. Resolved cases shall stay in history; a later report may open a new case.
+
+\subsection{Notifications}
+Members see activity relevant to their contributions and academic context.
+\subsubsection{Description and Priority}
+The inbox is an implemented supporting function. Recipient isolation and destination visibility are essential to its correctness.
+\subsubsection{Stimulus/Response Sequences}
+Publication, likes, comments, replies, and moderation actions create events for eligible recipients. A member opens the inbox, reads the newest events and unread count, and marks an owned item read. The server checks linked destinations before returning them.
+\subsubsection{Functional Requirements}
+\paragraph{DeliverEvent (FR-18)} New-note events shall go to active, verified members in the note's department except the publisher. Other event types shall notify their defined affected users without duplicating a recipient for one event.
+\paragraph{ReadInbox (FR-19)} Members shall see only their own notifications and unread count and be able to mark their own items read.
+\paragraph{CheckDestination (FR-20)} The system shall omit a destination link when its target is unavailable to the recipient.
+
+\section{Nonfunctional Requirements}
+These requirements cover behavior across modules and distinguish verified properties from deployment goals.
+
+\subsection{Performance Requirements}
+Collection endpoints shall paginate rather than return unbounded lists. Page size is limited to 100; academics defaults to 50 and notes and discussions default to 30. PDF uploads are limited to 20 MB and avatars to 2 MB. No response-time, throughput, or concurrent-user guarantee has been measured. Such figures require load testing in a defined deployment environment.
+
+\subsection{Safety Requirements}
+The application does not control physical equipment. Its relevant risks are data loss, corrupt uploads, and unintended account or content changes. The server validates files, uses transactions for related changes such as registration and moderation decisions, and retains soft-deleted discussion ancestry. Production backup, recovery, and durable private storage procedures have not been implemented or verified.
+
+\subsection{Security Requirements}
+Passwords shall be validated and stored as hashes. Protected operations shall require a valid Bearer token from an active account, with role and ownership checks on the server. Refresh tokens shall rotate; only their hashes shall be stored by the API. Public responses shall not reveal private profile fields, raw storage keys, drafts, hidden content, or another member's inbox. File downloads shall pass access checks. HTTPS and production secret management remain deployment requirements.
+
+\subsection{Software Quality Attributes}
+Domain modules in the API and feature folders in the client support maintainability. Validation and transactional changes support reliability; clear errors and empty states support usability. SQLite and MySQL are configuration options, but automated verification covers SQLite only. Availability, accessibility, and scalability have not been measured in a deployed environment.
+
+\chapter{System Design}
+
+\section{System Design}
+Fieldnotes has three main layers. The React and TypeScript client presents screens and sends requests. The Django REST API handles authentication, validation, permissions, and domain operations. Django models store structured data in SQLite locally, while the storage interface keeps uploaded PDFs and avatars outside the database. The API is divided into accounts, academics, profiles, notes, discussions, moderation, and notifications. This division lets each module own its rules while sharing account identity and academic references.
+
+The diagrams in this chapter show user interactions, request order, workflows, and data relationships. They are simplified views of the implemented system rather than separate proposed features. The member-reader and member-publisher views below are activities of the same member role.
+
+\section{Use Case Diagram}
+Use cases describe what each actor can ask the system to do. The browser client shows feature screens after sign-in; the API also permits public reads of visible material. Administrator academic maintenance is available through the API rather than a dedicated React screen.
+
+\subsection{Use Case Diagram for Visitor}
+A visitor can register or sign in through the client. Public API endpoints also permit reading visible academic records, notes, discussions, and profiles. Those reads do not expose private drafts or profile fields.
+\rolecases{Visitor}{Register account}{Sign in}{Read visible academic records through API}{Read visible notes and discussions through API}{Visitor use cases}
+
+\subsection{Use Case Diagram for Member Reader}
+A signed-in member can browse, read, save, and discuss notes. Likes and comments are attached to a published note; saved notes remain in the member's private list.
+\rolecases{Member}{Search and filter notes}{Read or download PDF}{Like and save notes}{Comment on notes}{Member reading use cases}
+
+\subsection{Use Case Diagram for Member Publisher}
+Publishing and profile management use the same member account. A publisher creates a draft, adds a PDF, and publishes it. Members can also start independent discussions and read notifications.
+\rolecases{Member}{Share PDF note}{Manage own profile}{Start or reply to discussion}{View notifications}{Member contribution use cases}
+
+\subsection{Use Case Diagram for Moderator}
+A moderator can act as a member and can also inspect reported cases. The reviewer sees reports and prior actions before recording a decision.
+\rolecases{Moderator}{View review queue}{Inspect case and reports}{Dismiss or hide content}{Restore content or suspend account}{Moderator use cases}
+
+\subsection{Use Case Diagram for Administrator}
+An administrator has reviewer permissions and can maintain academic records through the API. Deactivating a directory item hides it from ordinary lookup while retaining existing references.
+\rolecases{Administrator}{Review reported cases}{Create university or discipline}{Maintain department or subject}{Maintain course records}{Administrator use cases}
+
+\section{Sequence Diagram}
+The sequence diagrams show messages in time order. They omit lower-level serializer and query calls to keep the request path readable. An error at validation returns to the client before a successful database result.
+
+\subsection{Registration Sequence Diagram}
+Registration creates the user, student role, and profile in one transaction. The client then signs in with the submitted credentials; the diagram concentrates on the account-creation request.
+\sequencefigure{Registration sequence}{Enter details}{POST register}{Create account, role, profile}{Commit records}{Return account}{Show success}
+
+\subsection{Login Sequence Diagram}
+The API checks credentials and account status before issuing tokens. The client loads the current account and stores the refresh token for the tab session.
+\sequencefigure{Login sequence}{Enter credentials}{POST login}{Check user and password}{Return valid account}{Issue tokens}{Open application}
+
+\subsection{Share Note Sequence Diagram}
+Sharing is a multi-request operation: create a draft, upload its PDF, and request publication. The last request checks the stored file and classification. A failed request leaves the note in draft state.
+\sequencefigure{Share note sequence}{Submit note form}{Create, upload, publish}{Validate and store PDF}{Return note state}{Return publish result}{Show note or error}
+
+\section{Activity Diagram}
+Activity diagrams follow the user's workflow through validation and completion. The return arrow in each figure represents correction after invalid input; it does not imply that a failed operation was saved.
+
+\subsection{Registration Activity Diagram}
+The member provides identity and password information. Validation precedes creation of the account, role, and profile.
+\activityfigure{Registration activity}{Open registration form}{Enter name, email, password}{Input valid?}{Create account and profile}{Sign in}
+
+\subsection{Login Activity Diagram}
+The server checks both credentials and account state. An unsuccessful attempt returns an error; a successful attempt opens the signed-in application.
+\activityfigure{Login activity}{Open login form}{Enter email and password}{Credentials accepted?}{Issue session tokens}{Open application}
+
+\subsection{Member Profile Activity Diagram}
+Profile edits include identity, affiliation, interests, and privacy switches. The selected department must belong to the selected active university.
+\activityfigure{Profile activity}{Open own profile}{Edit fields and privacy}{Changes valid?}{Save changes together}{Show updated profile}
+
+\subsection{Share Note Activity Diagram}
+A draft is created before upload. Publication needs an acceptable file and active academic references. Errors keep the draft available for correction.
+\activityfigure{Share note activity}{Open Share note form}{Enter classification and metadata}{Metadata valid?}{Create draft and upload PDF}{Publish valid draft}
+
+\subsection{Add Document Activity Diagram}
+This workflow isolates the PDF step of note sharing. The API checks size, format, readability, encryption, and page count before storing the file.
+\activityfigure{PDF upload activity}{Choose PDF for own draft}{Send multipart upload}{PDF accepted?}{Store file and metadata}{Return upload result}
+
+\section{ER Diagram}
+The entity-relationship figures in this section are rendered from the project's existing \path{schema/fieldnotes.dbml}. The schema contains 24 tables. To keep names and keys readable on A4 pages, the same schema is divided into six connected views. Each box lists its primary and foreign keys; an arrow runs from a foreign key to its referenced table. A small ``reference'' box repeats a table defined in another view. Self-references on comments and replies appear as loops. The DBML file remains the source for the complete field types, indexes, and checks. Table~\ref{tab:entity-groups} lists all tables by ownership group.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\textwidth,height=.66\textheight,keepaspectratio]{diagrams/01-identity.png}
+\caption{ER view of accounts and profiles, generated from the project DBML}\label{fig:er-identity}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\textwidth,height=.66\textheight,keepaspectratio]{diagrams/02-academics.png}
+\caption{ER view of academic records and affiliations, generated from the project DBML}\label{fig:er-academics}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\textwidth,height=.66\textheight,keepaspectratio]{diagrams/03-notes.png}
+\caption{ER view of notes and attached content, generated from the project DBML}\label{fig:er-notes}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\textwidth,height=.66\textheight,keepaspectratio]{diagrams/04-discussions.png}
+\caption{ER view of independent discussions, generated from the project DBML}\label{fig:er-discussions}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\textwidth,height=.66\textheight,keepaspectratio]{diagrams/05-moderation.png}
+\caption{ER view of reports and moderation, generated from the project DBML}\label{fig:er-moderation}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\textwidth,height=.66\textheight,keepaspectratio]{diagrams/06-notifications.png}
+\caption{ER view of notification recipients and destinations, generated from the project DBML}\label{fig:er-notifications}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{|p{.25\textwidth}|p{.65\textwidth}|}\hline
+\textbf{Group} & \textbf{Tables} \\\hline
+Authentication & users, password credentials, user roles, auth sessions, auth action tokens \\\hline
+Academic directory & universities, disciplines, academic departments, subjects, courses \\\hline
+Profiles & profiles, profile interests \\\hline
+Notes & notes, note PDF assets, note resources, note likes, saved notes, note comments \\\hline
+Discussions & discussion topics, discussion replies \\\hline
+Moderation & moderation cases, reports, moderation actions \\\hline
+Notifications & notifications \\\hline
+\end{tabular}
+\caption{Entity groups in the Fieldnotes data model}\label{tab:entity-groups}
+\end{table}
+
+The primary keys identify individual records; foreign keys connect authors, owners, academic classification, and moderation history. Unique keys prevent duplicate roles, likes, saves, and conflicting active cases. Application validation also enforces rules that a simple foreign key cannot express, such as a course matching a note's department and subject and a reply parent belonging to the same thread.
+
+\chapter{Implementation Details}
+
+\section{Implementation}
+The implemented application has a React client in \texttt{client/} and a Django REST Framework API in the repository root. The original \texttt{Frontend/} directory remains a static visual reference. It is not a second running client. Requests from the React application use relative \texttt{/api/v1/} paths; Vite proxies them to Django during local development. The backend can also be used independently through its API.
+
+The server is divided into seven modules. Accounts manages identity, password credentials, roles, access tokens, and refresh sessions. Academics owns universities, disciplines, departments, subjects, and courses. Profiles owns display details, affiliation, interests, privacy settings, and avatars. Notes owns drafts, PDF assets, resources, publishing, search, likes, saves, and note comments. Discussions owns independent topics and nested replies. Moderation owns reports, cases, and decisions. Notifications owns the recipient's inbox and read state. Each module has routes and views, while service and query functions hold its main business rules.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{|p{.23\textwidth}|p{.69\textwidth}|}\hline
+\textbf{Module} & \textbf{Main implementation responsibility} \\\hline
+Accounts & Registration, credential checks, role checks, JWT access tokens, rotating refresh sessions, logout. \\\hline
+Academics & Active-only public lookup and administrator creation or update of the classification directory. \\\hline
+Profiles & Owner edits, public privacy filtering, affiliation checks, interests, and access-checked avatars. \\\hline
+Notes & Draft and PDF lifecycle, publication, explore queries, reader access, resources, likes, saves, and comments. \\\hline
+Discussions & Topic search, creation, closing, nested replies, ownership, and soft deletion. \\\hline
+Moderation & Shared cases for five report target types, review history, and transactional decisions. \\\hline
+Notifications & Event creation, recipient-scoped inbox, unread state, and access-checked links. \\\hline
+\end{tabular}
+\caption{Implemented backend modules}
+\end{table}
+
+Registration creates an active, verified account, student role, and profile in one transaction. Login checks the password and account state. An access token lasts 15 minutes; the rotating refresh token lasts 30 days, and only its hash is stored on the server. The client holds the access token in memory and the refresh token in \texttt{sessionStorage}. On reload, it attempts to restore the session; after an expired access token, it refreshes and retries the failed request once. Logout clears the client state and revokes the refresh session.
+
+Note publication has three visible stages: save metadata as a draft, upload a PDF, and publish. The server checks the file signature, readability, encryption state, page count, and size before accepting it. Publication also checks the academic references and stored file. A published note is visible only while its publisher is active and verified, its PDF is available, and it is neither deleted nor hidden by moderation. Owner-only endpoints retain drafts and archived notes. The React sharing form handles the main draft-upload-publish path; some owner operations, including archiving and resource-link management, are currently API-only.
+
+Discussions use separate topic and reply records rather than storing every conversation as a note comment. Parent links preserve nested replies, and soft deletion retains a bodyless placeholder when a reply has children. Moderation groups reports about the same target into one active case. A reviewer action and its content or account effect are committed together. Notifications are produced from publication, engagement, replies, and moderation events. Before returning a destination link, the inbox checks that the recipient can still access the target.
+
+The database stores structured records through Django models and migrations. PDF and avatar bytes use private file storage; database rows keep their keys and metadata. The local setup uses SQLite, and the project also contains MySQL configuration. The current automated verification uses SQLite, so this report does not claim that MySQL or production storage has been tested.
+
+\section{Tools and Technology}
+The technology choices follow the separation between browser presentation, API rules, and persistence. The versions below are those declared in the project dependency files; they are not claims about every machine on which the system could run.
+
+\subsection{Frontend Technology}
+The browser client uses React 19 with TypeScript, React Router for navigation, and Vite 8 for local development and production builds. Feature folders contain screens and API callers for authentication, Explore notes, saved notes, discussions, profiles, moderation, and notifications. Shared HTTP code adds Bearer headers, handles JSON and file responses, and presents the API's error messages. The interface is adapted from the earlier static design in \texttt{Frontend/}.
+
+\subsection{Backend Technology}
+The server uses Python 3.12, Django 5.2, and Django REST Framework 3.18. PyJWT signs access tokens; Pillow processes profile images; pypdf examines uploaded PDFs. Django's ORM and migrations define the records and constraints. SQLite is used for local development and automated tests. MySQL 8 is an optional configured database, but its migration and API behavior have not been verified in this project environment.
+
+\subsection{Tools}
+Git records source changes, and the repository is hosted on GitHub. pnpm 11 manages the client dependencies. Django management commands apply migrations and populate a small local academic directory; an optional command loads fictional PDF notes and interactions for demonstration. The backend test runner checks API behavior, while TypeScript, Vite, and Vitest check the client build and authentication-session behavior. These tools support development and verification; the demo records are not user research data.
+
+\section{Screenshots}
+The screenshots in this section were captured from the running React client connected to an isolated local database. The academic directory and fictional study activity came from the project's own seed commands. The review queue contains a local demonstration report. These images show implemented screens, not a deployed service or real student submissions.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/02-registration.jpg}
+\caption{Registration form}\label{fig:registration-screen}
+\end{figure}
+The form requests a name, email, and password. A successful submission creates the account and profile before the client signs in.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/01-login.jpg}
+\caption{Login form}\label{fig:login-screen}
+\end{figure}
+The login form accepts credentials and opens the signed-in application after the API issues a session.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/03-explore.jpg}
+\caption{Explore notes page}\label{fig:explore-screen}
+\end{figure}
+Explore displays published notes as cards and provides text search and academic filters. Only visible notes with an available PDF are returned.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/12-edit-profile.jpg}
+\caption{Edit profile page}\label{fig:profile-edit-screen}
+\end{figure}
+Members can change their display details, affiliation, interests, bio, and avatar. The server checks that a selected department belongs to the chosen university.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/04-share-note.jpg}
+\caption{Share note form}\label{fig:share-screen}
+\end{figure}
+The publishing form asks for a title, university, department, optional course, subject, type, summary, and PDF. It creates a draft before the upload and publication requests.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/05-note-reader.jpg}
+\caption{Note details and attached discussion}\label{fig:reader-screen}
+\end{figure}
+The reader shows note metadata and the publisher, with save and like controls. The selected Discussion tab shows comments attached to this note; the adjacent Read PDF tab provides the file viewer and download action.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/06-discussions.jpg}
+\caption{Independent discussions page}\label{fig:discussions-screen}
+\end{figure}
+Topics are searchable and separate from note comments. The list shows each topic's author and reply count.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/08-saved-notes.jpg}
+\caption{Saved notes page}\label{fig:saved-screen}
+\end{figure}
+Saved notes form a private reading list for the signed-in member. An unavailable note remains removable without disclosing hidden details.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/10-notifications.jpg}
+\caption{Notifications page}\label{fig:notifications-screen}
+\end{figure}
+The inbox separates new and earlier events and shows the unread count. Related links are checked for access when the inbox is read.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.55\textheight,keepaspectratio]{screenshots/11-review-queue.jpg}
+\caption{Moderator review queue}\label{fig:review-screen}
+\end{figure}
+An authorized reviewer sees the open case and can enter an explanation before dismissing the report or hiding the content. The other moderation actions remain available through the API.
+
+\chapter{Testing}
+
+\section{Validation}
+Validation asks whether the delivered system supports the study tasks described in the requirements. We compared the running client and API with the member, reviewer, and administrator workflows in Chapter 2. In an isolated local environment, we loaded the repository's academic seed and fictional demonstration content, then opened the registration and login forms, Explore, the sharing form, a note with its comments, independent discussions, saved notes, profile editing, notifications, and the moderator review queue. Chapter 4 records the screens seen during that walkthrough. It confirms that the principal screens and their navigation are present; it is not a formal acceptance test with students.
+
+The workflow comparison also identified the current boundaries. The browser sharing form covers draft creation, PDF upload, and publication, while resource-link editing and several owner and administrator operations are available through the API. The review screen presents dismiss and hide decisions; other moderation actions use the API. We have not conducted a user study, a deployed-service trial, or a measured performance test. Those outcomes cannot be inferred from the local walkthrough.
+
+\section{Verification}
+Verification checks whether the implementation follows its specified rules. We used Django's test runner with the test settings for the backend, Vitest for the client session module, and a TypeScript check followed by a Vite build for the client. The recorded results are summarized in Table~\ref{tab:verification-results}. Backend tests use an isolated SQLite test database and temporary media directories where files are involved.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{|p{.29\textwidth}|p{.42\textwidth}|p{.19\textwidth}|}\hline
+\textbf{Check} & \textbf{Scope} & \textbf{Result} \\\hline
+Django test suite & Accounts, academics, profiles, notes, discussions, moderation, and notifications & 46 passed; system checks clear \\\hline
+Vitest & Login, token refresh, logout, PDF request retry, and session restoration & 4 passed \\\hline
+TypeScript and Vite build & Client type checking and production bundle generation & Build passed \\\hline
+\end{tabular}
+\caption{Automated verification recorded for the local project}\label{tab:verification-results}
+\end{table}
+
+The backend suite exercises all seven domain modules. It includes both normal operations and rejected requests: invalid fields, missing authentication, wrong ownership, inactive accounts, unavailable content, and invalid state transitions. The client tests concentrate on session handling rather than every screen. Passing results establish that these checked cases worked in the tested environment; they do not establish complete coverage, MySQL compatibility, production storage behavior, or performance under concurrent use.
+
+\section{Black-box testing}
+Black-box tests send requests to the public API and inspect the returned status and data without depending on the internal implementation. Table~\ref{tab:blackbox-tests} selects representative cases from the backend test suite. Each observed result comes from an automated assertion, so the table does not claim a separate manual test run.
+
+\begin{table}[H]\centering\scriptsize
+\begin{tabular}{|p{.12\textwidth}|p{.30\textwidth}|p{.34\textwidth}|p{.11\textwidth}|}\hline
+\textbf{FR} & \textbf{Input or action} & \textbf{Expected and observed response} & \textbf{Result} \\\hline
+FR-01 & Register with valid details; repeat with invalid fields or duplicate email & Valid account and profile created; invalid input rejected without a partial account; duplicate rejected & Pass \\\hline
+FR-02 & Refresh a session, reuse its old token, then log out & New refresh token accepted; old and logged-out tokens rejected & Pass \\\hline
+FR-04--05 & Edit a profile with a mismatched department; read its public view & Invalid affiliation rejected without saving changes; email and hidden fields withheld & Pass \\\hline
+FR-06 & Query directory after deactivating an academic parent; attempt a non-admin write & Inactive descendants omitted from public lookup; unauthorized write rejected & Pass \\\hline
+FR-07--09 & Create a draft, try publishing without a PDF, upload a valid PDF, then publish & Early publication rejected; valid upload and publication accepted; owner can archive the note & Pass \\\hline
+FR-08 & Upload malformed PDF data or upload to another member's draft & Malformed file rejected; non-owner cannot modify the draft & Pass \\\hline
+FR-10--12 & Search and filter published notes; save a note, then archive it & Matching visible results returned; saved item becomes unavailable without revealing note details and can be removed & Pass \\\hline
+FR-13--14 & Add a nested discussion reply, then delete its parent & Reply retains its parent link; deleted ancestor remains as a bodyless placeholder & Pass \\\hline
+FR-15--17 & Report a topic twice, attempt member review, then hide it as moderator & Duplicate report in the same case rejected; member review denied; moderator action hides the topic & Pass \\\hline
+FR-18--20 & Publish a note, read another member's notification, then archive the note & Eligible recipient gets an event; another member cannot mark it read; unavailable destination link is omitted & Pass \\\hline
+\end{tabular}
+\caption{Representative API behavior checked by backend tests}\label{tab:blackbox-tests}
+\end{table}
+
+\section{White-box testing}
+White-box testing examines internal state and branches in addition to the HTTP response. The suite checks that registration creates the account, student role, and profile together and that rejected registration leaves no account or profile behind. It checks that refresh-token rotation invalidates the old token and that the stored refresh value is a hash rather than the token returned to the client.
+
+For notes, tests inspect the PDF asset and file storage after upload, replacement, and removal. They check that old files are cleaned up, that publication cannot occur without a PDF, and that database constraints reject an invalid sixth resource position or a published note without a publication date. Query tests check that an archived note or a note from a suspended publisher is absent from public detail and search results. A saved reference can remain, but its unavailable note data is withheld.
+
+Moderation tests inspect case, report, action, account, and topic records after decisions. They check the unique-active-case constraint, reviewer permission branch, content hiding and restoration, account suspension, and preserved case history. Notification tests inspect recipient rows and verify that publication reaches a member in the relevant department, excludes the publisher and an unrelated department, and removes the destination link when the note becomes unavailable. These tests verify selected branches and state changes; no statement or branch coverage percentage has been measured.
+
+\chapter{Conclusion}
+
+\section{Limitation}
+Fieldnotes is a working local application, but its present scope is narrower than a deployed university service. Registration marks an account verified without checking ownership of the email address. The database has fields for verification and account-recovery tokens, but the corresponding email delivery and password-reset routes have not been implemented. The note model also has a pending-review state without a prepublication review workflow. These gaps matter before the platform can be used with real accounts and material.
+
+Some supported operations are available only through the API. The React sharing form does not edit longer note descriptions or external resource links, and it does not expose every owner action. Administrators maintain academic records through the API; the browser has no directory-management screen. The reviewer screen supports dismissing a case and hiding content, while other decisions require API access. These are interface limits, not absent server rules.
+
+The current environment uses local file storage and has no verified production deployment, backup, or recovery procedure. MySQL is configurable, but the automated tests ran on SQLite. The tests cover important behavior and session handling, yet they do not measure response time, concurrent-user capacity, accessibility, or long-term reliability. The demonstration screenshots use fictional local data; they do not establish adoption or satisfaction among students.
+
+\section{Future Plan}
+The first priority is to complete account verification and recovery: send a time-limited email link, require confirmation before treating an address as verified, and provide a secure password-reset flow. A deployable version also needs durable private file storage, HTTPS, managed secrets, backups, and a recovery procedure. The MySQL configuration should be migrated and tested in an environment that actually runs MySQL.
+
+The browser interface can then expose the server functions that members and staff need regularly. These include resource-link and longer-description editing, the remaining owner controls, directory maintenance for administrators, and the full set of reviewer actions. If the university requires approval before a note becomes public, a defined submission, review, decision, and notification workflow should be added instead of relying on the unused pending-review state.
+
+Finally, the application should be evaluated with students and staff performing representative tasks. Their feedback can guide changes to search, note reading, forms, and help material. Accessibility checks and load tests in a specified deployment environment would provide evidence for usability and capacity claims that the present project cannot make.
+
+\section{Conclusion}
+This project addressed a practical problem in course-material sharing: a file is difficult to reuse when its academic context and discussion are scattered. Fieldnotes gives a PDF note a department and subject, makes visible notes searchable, and keeps reading, saving, comments, and broader discussion in one application. Profiles, notifications, reports, and moderator decisions support the activity around those notes.
+
+The group translated the stated objectives into requirements, a modular React and Django design, an implemented client and API, and tests of representative valid and invalid operations. The recorded local checks passed 46 backend tests and four frontend tests, and the client type check and build completed. These results support the core workflows described in this report within the tested environment. The remaining account, interface, and deployment work provides a clear path from the course project toward a service suitable for wider use.
+
+\clearpage
+\section{References}
+The report was prepared from the project materials listed below. These are the sources used to check the implemented behavior and test results; the fictional seed records used for screenshots are demonstration data.
+\begin{enumerate}[label={[\arabic*]}]
+\item Fieldnotes project team, \emph{Fieldnotes: repository README and local setup instructions}, \path{README.md}, 2026.
+\item Fieldnotes project team, \emph{Architecture and implemented workflows}, \path{ARCHITECTURE.md}, 8 December 2026.
+\item Fieldnotes project team, \emph{Shared API contract and module API documents}, 2026. See \path{contracts/API_CONTRACT.md} and the seven backend module \path{API.md} files.
+\item Fieldnotes project team, \emph{Fieldnotes database model}, \path{schema/fieldnotes.dbml}, 2026.
+\item Fieldnotes project team, \emph{Backend test suites and client session tests}, the seven backend \path{tests.py} files and \path{client/src/features/auth/session.test.ts}, 2026.
+\end{enumerate}
+
+\end{document}

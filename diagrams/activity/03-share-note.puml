@@ -1,0 +1,43 @@
+@startuml
+title Fieldnotes — share a PDF note
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+|Member|
+start
+:Open Share a note;
+:Enter title, summary and academic details;
+:Choose PDF or reuse a saved draft PDF;
+|React frontend|
+:Check required fields and PDF size/type;
+if (Form valid?) then (yes)
+  :Create or update draft;
+  |Django REST API|
+  :Validate note metadata;
+  |Database and PDF storage|
+  :Save draft;
+  |React frontend|
+  if (New PDF selected?) then (yes)
+    :Upload PDF to draft;
+    |Django REST API|
+    :Validate PDF content and limits;
+    |Database and PDF storage|
+    :Store PDF and asset metadata;
+  endif
+  |React frontend|
+  :Request publication;
+  |Django REST API|
+  :Check draft, PDF and academic references;
+  if (Publication valid?) then (yes)
+    |Database and PDF storage|
+    :Mark note published and save notifications;
+    |React frontend|
+    :Open published note;
+  else (no)
+    |React frontend|
+    :Show error and keep draft for retry;
+  endif
+else (no)
+  :Show form validation error;
+endif
+stop
+@enduml

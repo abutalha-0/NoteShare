@@ -1,0 +1,7 @@
+SLIDE 01 — COVER PAGE
+
+Suggested script (about 35–45 seconds):
+
+“Good [morning/afternoon]. We are [team name], and our project is Fieldnotes. Fieldnotes is a shared study library where students can publish course notes and find notes contributed by their classmates. The diagram on the right captures the central idea: one student shares a note, it enters the library, and other students can discover and use it. In this presentation, we will explain the problem we focused on, the system we built, how it works, and what we learned from testing it.”
+
+Before presenting: replace [team name] and the greeting in this script. Pause briefly after saying “Fieldnotes” so the audience can read the title.

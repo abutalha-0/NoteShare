@@ -1,0 +1,7 @@
+SLIDE 11 — SYSTEM IMPLEMENTATION
+
+Suggested script (about 55–65 seconds):
+
+“Here is one implemented feature at code level: sharing a note. The React ShareNoteDialog collects the note details and PDF, then uses notesApi and authSession to make authenticated requests. The Django REST Framework views in notes.views receive the create-draft, PDF-upload, and publish requests. Those views call notes.services, which validates the inputs and applies ownership and state rules in database transactions. The result is a Note record and a NotePdfAsset record for file metadata, while Django storage holds the actual PDF bytes. Publishing also calls the notification service to create new-note alerts. This is how a user action becomes stored, visible content.”
+
+Presenter cue: Trace the top row from left to right, then follow the branching line from notes.services to the three outcomes. The database records and the PDF file are separate.

@@ -1,0 +1,7 @@
+SLIDE 14 — LIMITATIONS AND FUTURE IMPROVEMENTS
+
+Suggested script (about 60–70 seconds):
+
+“Fieldnotes works as a local course project, but four gaps matter before wider use. First, registration currently marks an email as verified without confirming ownership, and password reset is not available. We would add time-limited verification and recovery flows. Second, uploaded PDFs and avatars use local file storage. A deployed service needs private durable storage, backups, and a recovery plan. Third, the note model has a pending-review state, but there is no prepublication approval workflow. If the university requires review, we would build the complete submission-to-decision path. Finally, we have not measured accessibility, user experience, or performance under load. Student and staff studies, accessibility checks, and load testing would give evidence for the next design decisions.”
+
+Presenter cue: Trace each row from the present limitation on the left to the improvement on the right. These are planned steps, not features claimed as complete. If asked, some administrative and owner actions are currently API-only; a fuller browser interface is another future improvement.

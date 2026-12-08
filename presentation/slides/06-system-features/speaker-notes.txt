@@ -1,0 +1,7 @@
+SLIDE 06 — SYSTEM FEATURES
+
+Suggested script (about 50–60 seconds):
+
+“Fieldnotes has six main feature areas around the study library. Students can publish PDF notes with academic details, then search and read notes shared by others. They can save useful material and discuss a note in its own comment thread or start a broader discussion topic. Profiles and notifications help members manage their identity and follow activity. Finally, members can report problematic content, and moderators can review those reports. These features work together so a note remains useful after it is first shared.”
+
+Presenter cue: Start at the left column from top to bottom, point to Fieldnotes in the center, then move down the right column. “Profiles & alerts” includes profile management and notifications. “Report & review” includes member reports and moderator decisions. Keep the detailed workflow for later slides.

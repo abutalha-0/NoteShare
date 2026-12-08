@@ -1,0 +1,7 @@
+SLIDE 15 — CONCLUSION AND Q&A
+
+Suggested script (about 35–45 seconds, then questions):
+
+“Fieldnotes brings three parts of studying into one place. Students can publish a PDF note with its academic context, find and save relevant notes, and continue learning through comments and discussions. We implemented the React interface and Django API, and the tested local workflows passed 46 backend and four frontend tests. The limitations we just discussed show the work needed before wider deployment. Our project demonstrates a practical foundation for sharing course knowledge. Thank you. We welcome your questions.”
+
+Presenter cue: Point to the three nodes, then the Fieldnotes hub. Pause on “Questions?” and invite the audience to ask about the implementation, testing, or future work.

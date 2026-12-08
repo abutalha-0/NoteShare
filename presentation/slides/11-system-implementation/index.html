@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f0">
+  <title>11 · System Implementation — Fieldnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="slide" aria-labelledby="slide-title">
+    <div class="grid-texture" aria-hidden="true"></div>
+    <header class="topline"><span class="brand"><span class="brand-mark">f<span>✳</span></span> fieldnotes</span><span class="section-label">SYSTEM IMPLEMENTATION</span></header>
+    <section class="headline"><h1 id="slide-title">One feature, <em>end to end.</em></h1></section>
+
+    <div class="implementation" role="img" aria-label="Note sharing implementation. The React ShareNoteDialog uses notesApi and authSession. Authenticated Django REST Framework note views receive draft, PDF upload, and publish requests. notes.services validates and uses database transactions. The results are a Note and NotePdfAsset database record, PDF bytes in Django file storage, and publication notifications from note_published.">
+      <svg viewBox="0 0 1440 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs><marker id="arrow" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M1 1 L9 5.5 L1 10" fill="none" stroke="#c85b3d" stroke-width="1.7"/></marker></defs>
+        <g class="wires">
+          <path class="wire wire-one" d="M390 159 H560" marker-end="url(#arrow)"/>
+          <path class="wire wire-two" d="M890 159 H1060" marker-end="url(#arrow)"/>
+          <path class="wire wire-three" d="M1225 235 V285 H270 V335" marker-end="url(#arrow)"/>
+          <path class="wire wire-four" d="M710 285 V335" marker-end="url(#arrow)"/>
+          <path class="wire wire-five" d="M1150 285 V335" marker-end="url(#arrow)"/>
+        </g>
+        <circle class="traveler" r="6"><animateMotion dur="3.5s" repeatCount="indefinite" path="M390 159 H560"/></circle>
+        <circle class="traveler" r="6"><animateMotion dur="3.5s" begin="1.3s" repeatCount="indefinite" path="M890 159 H1060"/></circle>
+        <circle class="traveler" r="6"><animateMotion dur="5.5s" begin="2.4s" repeatCount="indefinite" path="M1225 235 V285 H270 V335"/></circle>
+
+        <g class="code-card client-card"><rect x="65" y="78" width="325" height="162" rx="18"/><text class="kicker" x="90" y="112">REACT CLIENT</text><text class="title" x="227" y="160">ShareNoteDialog</text><text class="detail" x="227" y="203">notesApi · authSession</text></g>
+        <g class="code-card endpoint-card"><rect x="565" y="78" width="325" height="162" rx="18"/><text class="kicker" x="590" y="112">DRF ENDPOINTS</text><text class="title" x="727" y="160">notes.views</text><text class="detail" x="727" y="203">draft · PDF · publish</text></g>
+        <g class="code-card service-card"><rect x="1065" y="78" width="325" height="162" rx="18"/><text class="kicker" x="1090" y="112">DOMAIN LOGIC</text><text class="title" x="1227" y="160">notes.services</text><text class="detail" x="1227" y="203">validate · transact</text></g>
+
+        <g class="output record"><rect x="130" y="340" width="280" height="115" rx="17"/><text class="output-symbol" x="270" y="381">▤</text><text class="output-title" x="270" y="414">Note records</text><text class="output-detail" x="270" y="438">Note + PDF asset</text></g>
+        <g class="output file"><rect x="570" y="340" width="280" height="115" rx="17"/><text class="output-symbol" x="710" y="381">▣</text><text class="output-title" x="710" y="414">PDF file</text><text class="output-detail" x="710" y="438">Django storage</text></g>
+        <g class="output alert"><rect x="1010" y="340" width="280" height="115" rx="17"/><text class="output-symbol" x="1150" y="381">✳</text><text class="output-title" x="1150" y="414">Notifications</text><text class="output-detail" x="1150" y="438">note_published()</text></g>
+      </svg>
+    </div>
+
+    <div class="mobile-implementation" aria-label="Note sharing implementation path">
+      <div class="mobile-card"><small>REACT CLIENT</small><strong>ShareNoteDialog</strong><span>notesApi · authSession</span></div>
+      <i>↓</i><div class="mobile-card"><small>DRF ENDPOINTS</small><strong>notes.views</strong><span>draft · PDF · publish</span></div>
+      <i>↓</i><div class="mobile-card"><small>DOMAIN LOGIC</small><strong>notes.services</strong><span>validate · transact</span></div>
+      <i>↓</i><div class="mobile-outputs"><span>Note records</span><span>PDF file</span><span>Notifications</span></div>
+    </div>
+
+    <span class="slide-number" aria-label="Slide 11">11</span>
+  </main>
+</body>
+</html>

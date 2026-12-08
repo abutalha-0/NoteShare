@@ -1,0 +1,7 @@
+SLIDE 03 — PROBLEM STATEMENT AND MOTIVATION
+
+Suggested script (about 45–55 seconds):
+
+“The problem is that sending a PDF does not automatically make it useful later. A file may be shared without a clear course or subject, so a student cannot easily tell whether it matches what they are studying. The related conversation may also happen somewhere else, away from the note itself. A classmate then has to find the file again, work out its context, and find a place to ask questions. This motivated Fieldnotes: we wanted notes to carry academic context, be searchable, and keep discussion connected to the material.”
+
+Presenter cue: Point to the PDF first, then the three question cards, then the classmate searching. Finish by reading the three needs at the bottom: context, search, and discussion. This diagram illustrates the design problem; it does not represent survey results or a measured frequency.
