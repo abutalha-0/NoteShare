@@ -16,14 +16,27 @@ python3 -m venv .venv
 cp .env.example .env
 ```
 
-If `.env` already exists, keep it instead of copying the template over it. Edit `.env` and replace `DJANGO_SECRET_KEY` with a long random value. For local development, `DB_ENGINE=sqlite` creates `db.sqlite3` when migrations run. Keep `.env` private.
+If `.env` already exists, keep it instead of copying the template over it. Edit `.env` and replace `DJANGO_SECRET_KEY` with a long random value. Keep `.env` private. This repository includes the demo SQLite database at `db.sqlite3` and its uploaded note PDFs under `media/`; with the default `DB_ENGINE=sqlite` and `SQLITE_NAME=db.sqlite3`, Django opens that data automatically. To start with an empty database instead, remove `db.sqlite3` and run migrations and the seed commands below.
 
 ```bash
 .venv/bin/python manage.py check
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_bangladesh_academics
 .venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
+
+On Windows PowerShell, after installing the prerequisites, use the tracked database as-is:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+# Edit .env and set a private DJANGO_SECRET_KEY
+.venv\Scripts\python manage.py check
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py runserver 127.0.0.1:8000
+```
+
+The `migrate` command applies any migrations missing from the included database while preserving its demo rows.
 
 In a second terminal, from the repository root, prepare and start the frontend:
 
